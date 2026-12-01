@@ -10,6 +10,8 @@
 
 ## 🎯 Recent Changes & Roadmap
 
+- **2026-12-01:** Added Christmas New Year Bumper 2026-27 (BR-113) as Tickets Open / Upcoming for draw 1-Feb-2027; marked Pooja Bumper 2026 (BR-112) and all preceding bumpers as Concluded across the updates, schedule, announcement, and LLM index surfaces. Added the official ₹450 ticket-price, ₹25 crore first-prize, 12-series/1,08,000-ticket, and annexure prize-structure details from the 30-Oct-2026 notification.
+
 - **2026-09-29:** Marked Thiruvonam Bumper (BR-111) as Concluded and added Pooja Bumper 2026 (BR-112) as Tickets Open / Upcoming across site (kerala-bumper.html, draws.html, index.html, fdc-updates.html). Archived BR-111 prize-structure restored.
 
 ### ✅ Completed (2026-08-13) — JSON-LD schema hardening & policy alignment
@@ -462,6 +464,8 @@ Social:
 ### Kerala Bumper
 | Draw No. | Name                         | Draw Date   | Status                     |
 |----------|------------------------------|-------------|----------------------------|
+| BR-113   | Christmas New Year 2026-27   | 1 Feb 2027  | Tickets Open / Upcoming    |
+| BR-112   | Pooja Bumper 2026            | 28 Nov 2026 | Concluded                  |
 | BR-111   | Thiruvonam Bumper 2026       | Concluded   | Concluded (draw held)      |
 | BR-110   | Monsoon Bumper 2026          | 18 Jul 2026 | Concluded                  |
 | BR-109   | Vishu Bumper 2026            | 23 May 2026 | Concluded                  |
