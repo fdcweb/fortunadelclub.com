@@ -2,7 +2,7 @@
 
 **Status:** Authoritative project policy and technical context for contributors
 **Maintained by:** FDC Web Manager and approved contributors
-**Last reconciled:** 2026-12-03
+**Last updated:** 2026-12-03
 **Repository:** https://github.com/fdcweb/fortunadelclub.com
 **Live site:** https://fortunadelclub.com
 
@@ -79,13 +79,14 @@ The primary public contact and Operations number have distinct roles and must no
 
 - `assets/style.css` is the shared stylesheet and the central place for common styling. The current theme is the **Coastal Elegant** palette: teal/blue primary colors with warm taupe accents and light backgrounds. Old brown/gold theme values in historical notes are not the current design specification.
 - The logo is implemented as `assets/logo.png` in the shared header and footer. The old “add logo” item is complete, not pending.
-- Announcement bar, header, and footer markup live in `assets/includes/ann-bar.html`, `header.html`, and `footer.html`. Page placeholders are populated at runtime by `assets/main.js` using `fetch`; this is not build-time or server-side HTML inclusion. The loader appends a randomized `?v=` query value to fragment requests. Maintain shared elements in their source fragments and check the loader/CSS when changing how they are rendered.
-- The `404.html` page uses the shared header and footer; it does not use the announcement-bar placeholder.
+- Announcement bar, header, and footer source markup lives in `assets/includes/ann-bar.html`, `header.html`, and `footer.html`. `tools/render_shared_components.py` renders these fragments into the applicable static HTML pages between explicit FDC markers; generated markup is committed with each page. Run `python3 tools/render_shared_components.py` after changing a source, then run `python3 tools/render_shared_components.py --check` and review the generated changes. The script uses only the Python standard library, discovers site HTML pages, adjusts component-relative URLs for nested pages, validates the full set before staging writes, and fails on missing, duplicate, or malformed markers. It does not process disclaimers.
+- The `404.html` page uses the shared header and footer and intentionally excludes the announcement bar; its generated source includes an explicit `FDC:ANN-BAR:EXCLUDED` marker. Do not remove that exclusion without approval.
+- `assets/main.js` no longer fetches shared fragments. It initializes active navigation and retains mobile navigation, tab switching, and scroll effects. `assets/style.css` remains the central stylesheet; generated shared content is present in initial HTML and does not rely on hidden placeholders.
 
 ### Disclaimer and include tooling
 
-- `assets/includes/disclaimer.html` exists as a standalone disclaimer fragment. `assets/main.js` does not load it, and current pages contain page-level disclaimer markup rather than consuming this fragment through the shared loader.
-- `tools/inject_includes.py` is **not present** in the current repository. Do not claim that it exists, automatically inserts disclaimers, or supports disclaimer injection. The actual current capability is the runtime loading of announcement bar, header, and footer by `assets/main.js`.
+- `assets/includes/disclaimer.html` exists as a standalone disclaimer fragment. It is not processed by `tools/render_shared_components.py`; current pages contain page-level disclaimer markup and must remain unchanged unless separately approved.
+- `tools/inject_includes.py` is **not present**. `tools/render_shared_components.py` handles only the announcement bar, header, and footer. Do not claim that either tool injects disclaimers or modifies page-level disclaimer content.
 - The existence of a reusable disclaimer fragment does not mean all pages use that file as a shared include. Review the rendered disclaimer on affected pages when editing it; do not introduce automated injection without an approved implementation task.
 
 ### SEO, GEO, and structured data
@@ -95,7 +96,7 @@ The primary public contact and Operations number have distinct roles and must no
 - Keep `llms.txt` concise, accurate, and aligned with current public pages. It is a discovery aid, not proof of search or AI visibility.
 - Structured data currently includes, in various locations, `Organization`, `WebSite`, `SearchAction`, `FAQPage`, `BreadcrumbList`, `WebPage`, `AboutPage`, `ContactPage`, `Event`, and `NewsArticle`.
   - `index.html` contains `Organization`, `WebSite` with `SearchAction`, and FAQ structured data.
-  - The shared footer fragment contains Organization JSON-LD and is inserted at runtime on pages using that footer.
+  - The shared footer source contains Organization JSON-LD and is rendered into the initial HTML of pages using that footer.
   - Page-specific structured data is present on a subset of pages; do not claim every schema type is present on every page or that it has passed semantic validation.
   - `BreadcrumbList` is present in the current source for the 17 interior sitemap pages; the homepage and 404 page are outside that set.
 - The `SearchAction` currently describes a search URL template targeting `faq.html?q={search_term_string}`. Its presence does **not** establish working site search, voice search enablement, AI visibility, or a search-engine feature.
@@ -118,13 +119,15 @@ The primary public contact and Operations number have distinct roles and must no
 - **BR-113 — Kerala Christmas New Year Bumper 2026-27:** the FDC Web Manager confirmed **1,08,00,000 total tickets** and **12 series**. The earlier `PROJECT_CONTEXT.md` value of 1,08,000 was incorrect. The current site source also presents BR-113 as tickets open/upcoming and gives a scheduled date of 1-Feb-2027; recheck current official status before publishing any subsequent update. **Independent reconciliation of the complete prize structure and aggregate prize value against the official notification remains pending.** Do not treat other prize or ticket details as independently reconciled by this context update.
 - Current local content labels BR-112 (Pooja Bumper 2026) and earlier listed bumpers as concluded. These are implementation observations, not independent confirmations of each draw’s official result.
 
-## 6. Recent audit observations — not completed development tasks
+## 6. Audit observations and Task 03 local validation
 
-The following are improvement opportunities or validation items from the recent audit. They are **not authorization to change the website**:
+The following preserves the pre-change audit findings and distinguishes the Task 03 implementation from remaining work:
 
-- The shared header, announcement bar, and footer are loaded through runtime JavaScript. Some pages have no contextual internal links in their initial HTML.
-- Mobile Core Web Vitals indicate CLS needs improvement. A local CLS value of **0.4501** was recorded for `section.page-hero`. Dynamic insertion of shared components is a suspected cause, but causation has not been established; the value and attribution require repeatable validation.
-- Randomized query parameters are used for shared-component requests (verified in `assets/main.js`).
+- **Before Task 03:** the announcement bar, header, and footer were loaded by runtime JavaScript, and each page made three fragment requests with randomized query parameters. The local baseline recorded the hero at the top of the document before insertion, then at 192 px (320 CSS px), 172.4 px (375/390), 133.2 px (1024), and 107.6 px (1280). The baseline LCP range was 248–540 ms. Its CLS signal was not reliable: 29 of 30 runs had no qualifying no-input entries, one measured 0.0382, and most observed shifts were marked `hadRecentInput`.
+- **Task 03 local result:** the shared markup is now in the initial HTML, the runtime fragment loader and randomized requests were removed, and the 404 announcement exclusion is preserved. In 30 cold/warm runs across the homepage, Kerala bumper, and Goa lottery pages at 320, 375, 390, 1024, and 1280 CSS px, the hero had the same position at DOMContentLoaded and after fonts settled (192, 172.4, 172.4, 133.2, and 107.6 px respectively). No layout-shift entries were observed; standard no-input session CLS was 0 in all runs. There were no shared-fragment requests or JavaScript console errors. Lab LCP ranged 96–280 ms. All 19 pages retained unique HTML IDs; their JSON-LD blocks parsed, and each generated page gained only the one footer Organization block that was previously loaded at runtime. Existing page-level Organization references and schemas were unchanged. These are local laboratory results only; they do not prove field Core Web Vitals or CrUX improvement, nor attribute every reported CLS value to the shared components.
+- A same-viewport settled homepage screenshot before and after the change was pixel-identical in the local browser test. The browser test environment aborted one routine GA4 page-view collection request during navigation; synthetic event checks used a stub and did not initiate customer communications.
+- Shared navigation and footer links are now in initial HTML across all site pages. Some pages may still need contextual in-body internal links; that content opportunity remains open.
+- Mobile Core Web Vitals still require field monitoring. The audit recorded mobile origin CLS **0.130**, Kerala bumper CLS **0.170**, and a local value of **0.4501** affecting `section.page-hero`. The Task 03 lab result does not independently verify or explain those field/local audit values.
 - Contact-role inconsistencies exist on multiple pages: some content labels the primary number as Operations, although the confirmed Operations number is different. Correct roles and all dependent public references only under a separately approved implementation task.
 - Public-facing editorial terminology needs cleanup against the policy in this document.
 - Structured data needs further semantic validation.
@@ -132,7 +135,7 @@ The following are improvement opportunities or validation items from the recent 
 - BR-113’s full prize structure and aggregate prize value still need independent reconciliation against its official notification.
 - Accessibility and reachability of official external references need further verification.
 
-Do not resolve these audit items as part of this documentation-only reconciliation.
+The remaining content, factual, and structured-data items are not completed by Task 03 and require separate authorization as applicable. Do not treat the lab measurements above as deployment or field-performance approval.
 
 ## 7. Legacy website policy and migration status
 
@@ -160,9 +163,14 @@ These are status checks or decisions, not approved code changes:
 2. Inspect the current repository implementation and identify all affected canonical pages, shared components, and derived surfaces.
 3. Verify lottery facts against current official sources. Preserve source, date, and status in the review record.
 4. Make the smallest approved change, reuse existing shared components, and keep global styling centralized in `assets/style.css`.
-5. Validate relevant HTML, links, metadata, accessibility, responsive behavior, structured data, and compliance before requesting publication.
-6. Update the project history after approved changes. Keep implementation complete/pending/future states distinct.
-7. Obtain FDC Web Manager approval before pushing or deploying. This context does not authorize deployment.
+5. For shared component updates, edit the applicable source under `assets/includes/`, run `python3 tools/render_shared_components.py`, run `python3 tools/render_shared_components.py --check`, and review the generated HTML changes.
+6. Validate relevant HTML, links, metadata, accessibility, responsive behavior, structured data, and compliance before requesting publication.
+7. Update the project history after approved changes. Keep implementation complete/pending/future states distinct.
+8. Complete the pre-publication compliance and technical checklist, then obtain FDC Web Manager approval before pushing or deploying. Do not deploy before explicit approval.
+
+The existing GitHub Pages deployment has a successful GitHub-managed `pages-build-deployment` run for `main` at commit `f6fbb3e`; no custom workflow is tracked in the repository. The exact Pages source/settings could not be independently verified. Preserve the existing publishing arrangement. No workflow or hosting-setting change is authorized by this document.
+
+**Rollback and cache:** If the pre-rendered architecture needs to be reverted after publication, restore the generated HTML, `assets/main.js`, and `assets/style.css` together with the corresponding generator and documentation changes; do not partially restore the runtime loader. The generator does not alter Cloudflare or other cache settings. If deployed HTML remains stale, allow the current cache to expire or request an approved purge.
 
 ## 10. Repository and canonical page inventory
 
@@ -173,10 +181,11 @@ The 18 sitemap URLs currently correspond to:
 Other key repository files include:
 
 - `assets/style.css` — shared site styling.
-- `assets/main.js` — shared fragment loader and page interactions.
+- `assets/main.js` — active navigation and page interactions; no shared-fragment loader.
 - `assets/ga4.js` — GA4 initialization and click event handlers.
-- `assets/includes/ann-bar.html`, `header.html`, `footer.html` — shared runtime fragments.
-- `assets/includes/disclaimer.html` — standalone disclaimer fragment; not loaded by the current shared loader.
+- `assets/includes/ann-bar.html`, `header.html`, `footer.html` — canonical source fragments rendered into static HTML by `tools/render_shared_components.py`.
+- `assets/includes/disclaimer.html` — standalone disclaimer fragment; not processed by the renderer.
+- `tools/render_shared_components.py` — dependency-free renderer and `--check` validator for shared components.
 - `sitemap.xml`, `robots.txt`, and `llms.txt` — discovery and crawler-facing files.
 - `404.html` — not an indexable sitemap page.
 
@@ -203,6 +212,7 @@ Entries below preserve the prior project history. They are not a current task li
 | 2026-09-29 | BR-111 marked concluded; BR-112 added as upcoming/open; archived BR-111 prize structure restored. |
 | 2026-12-01 | BR-113 added as tickets open/upcoming and earlier bumper statuses updated. The historical note gave an incorrect total of 1,08,000 tickets; the FDC Web Manager has confirmed 1,08,00,000 tickets across 12 series. Full prize-structure and aggregate-value reconciliation remains pending. |
 | 2026-12-03 | Reconciled `PROJECT_CONTEXT.md` against the current repository and supplied audit decisions; corrected status, contact roles, page/sitemap counts, and BR-113 ticket count; recorded unresolved verification items. No website implementation files changed. |
+| 2026-12-03 | Task 03 implementation: added deterministic static rendering for the announcement bar, header, and footer; generated markup in all 19 site pages while preserving the 404 announcement exclusion; removed runtime fragment requests; retained page interactions; added renderer tests and maintenance/rollback instructions. Local implementation only; not pushed or deployed. |
 
 ### Retained historical Git references
 

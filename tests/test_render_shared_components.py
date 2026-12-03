@@ -1,0 +1,115 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools.render_shared_components import GenerationError, render_pages, write_pages
+
+
+class SharedComponentRendererTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary_directory = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary_directory.name)
+        includes = self.root / "assets" / "includes"
+        includes.mkdir(parents=True)
+        (includes / "ann-bar.html").write_text(
+            '<div class="announcement"><a href="index.html">Notice</a></div>\n',
+            encoding="utf-8",
+        )
+        (includes / "header.html").write_text(
+            '<header><a href="index.html"><img src="assets/logo.svg" alt="FDC"></a></header>\n',
+            encoding="utf-8",
+        )
+        (includes / "footer.html").write_text(
+            '<footer><a href="contact.html">Contact</a></footer>\n',
+            encoding="utf-8",
+        )
+        (self.root / "index.html").write_text(self.page_markup(), encoding="utf-8")
+        (self.root / "404.html").write_text(
+            '<div id="fdc-header"></div>\n<main>Not found</main>\n<div id="fdc-footer"></div>\n',
+            encoding="utf-8",
+        )
+
+    def tearDown(self) -> None:
+        self.temporary_directory.cleanup()
+
+    @staticmethod
+    def page_markup() -> str:
+        return (
+            '<div id="fdc-ann-bar"></div>\n'
+            '<div id="fdc-header"></div>\n'
+            '<main>Page-specific body</main>\n'
+            '<div id="fdc-footer"></div>\n'
+        )
+
+    def test_renders_all_pages_and_preserves_404_exclusion(self) -> None:
+        updates = render_pages(self.root)
+        self.assertEqual(len(updates), 2)
+        write_pages(updates)
+
+        home = (self.root / "index.html").read_text(encoding="utf-8")
+        not_found = (self.root / "404.html").read_text(encoding="utf-8")
+        self.assertIn("Page-specific body", home)
+        self.assertIn('<div class="announcement">', home)
+        self.assertIn("FDC:ANN-BAR:START", home)
+        self.assertIn("FDC:ANN-BAR:EXCLUDED", not_found)
+        self.assertNotIn("class=\"announcement\"", not_found)
+        self.assertIn("FDC:HEADER:START", not_found)
+
+    def test_generation_is_idempotent_and_check_passes(self) -> None:
+        write_pages(render_pages(self.root))
+        self.assertEqual(render_pages(self.root), {})
+        self.assertEqual(render_pages(self.root, check=True), {})
+
+    def test_check_fails_when_generated_markers_are_missing(self) -> None:
+        with self.assertRaisesRegex(GenerationError, "ANN-BAR has not been generated"):
+            render_pages(self.root, check=True)
+
+    def test_check_detects_stale_generated_markup(self) -> None:
+        write_pages(render_pages(self.root))
+        component_path = self.root / "assets" / "includes" / "header.html"
+        component_path.write_text("<header>Updated</header>\n", encoding="utf-8")
+        with self.assertRaisesRegex(GenerationError, "generated HEADER markup is stale"):
+            render_pages(self.root, check=True)
+
+    def test_duplicate_placeholders_fail_without_updates(self) -> None:
+        page = self.root / "index.html"
+        page.write_text(self.page_markup().replace(
+            '<div id="fdc-header"></div>',
+            '<div id="fdc-header"></div>\n<div id="fdc-header"></div>',
+        ), encoding="utf-8")
+        with self.assertRaisesRegex(GenerationError, "expected exactly one empty fdc-header"):
+            render_pages(self.root)
+        self.assertNotIn("FDC:HEADER:START", page.read_text(encoding="utf-8"))
+
+    def test_malformed_and_duplicate_markers_fail(self) -> None:
+        page = self.root / "index.html"
+        page.write_text(
+            '<!-- FDC:HEADER:START -->\n<header></header>\n'
+            '<!-- FDC:HEADER:START -->\n<!-- FDC:HEADER:END -->\n'
+            '<div id="fdc-ann-bar"></div><div id="fdc-footer"></div>\n',
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(GenerationError, "malformed or duplicate HEADER markers"):
+            render_pages(self.root)
+
+        page.write_text(
+            self.page_markup().replace('<div id="fdc-footer"></div>', '<!-- FDC:NAV:START -->'),
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(GenerationError, "malformed FDC component marker"):
+            render_pages(self.root)
+
+    def test_future_nested_pages_get_correct_relative_paths(self) -> None:
+        nested_directory = self.root / "guides" / "archive"
+        nested_directory.mkdir(parents=True)
+        future_page = nested_directory / "future.html"
+        future_page.write_text(self.page_markup(), encoding="utf-8")
+
+        updates = render_pages(self.root)
+        nested_markup = updates[future_page]
+        self.assertIn('href="../../index.html"', nested_markup)
+        self.assertIn('src="../../assets/logo.svg"', nested_markup)
+
+
+if __name__ == "__main__":
+    unittest.main()

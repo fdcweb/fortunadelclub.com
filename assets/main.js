@@ -1,53 +1,8 @@
 /* FortunaDelClub – Shared JS
-   Handles: shared includes loader, mobile nav, tab switching, scroll animations
+   Handles: mobile nav, active navigation, tab switching, scroll animations
 */
 
-// ── Shared includes loader ──────────────────────────────────────────────────
-// Loads ann-bar, header, footer from assets/includes/ into placeholder divs.
-// After header loads: sets active nav link and re-attaches hamburger handler.
-// CSS hides placeholders until loaded to prevent flash of unstyled content.
-
-(function loadIncludes() {
-  const base = (function getBase() {
-    const scripts = document.getElementsByTagName('script');
-    for (let s of scripts) {
-      if (s.src && s.src.includes('main.js')) {
-        return s.src.replace('main.js', 'includes/');
-      }
-    }
-    return 'assets/includes/';
-  })();
-
-  function load(id, file, callback) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    fetch(base + file + '?v=' + Math.random())
-      .then(r => r.ok ? r.text() : Promise.reject(r.status))
-      .then(html => {
-        el.outerHTML = html;
-        if (callback) callback();
-      })
-      .catch(err => console.warn('FDC include error:', file, err));
-  }
-
-  // Load announcement bar
-  load('fdc-ann-bar', 'ann-bar.html');
-
-  // Load header, then set active nav link + re-attach hamburger
-  load('fdc-header', 'header.html', function () {
-    // Set active nav link based on current page filename
-    const page = location.pathname.split('/').pop() || 'index.html';
-    const link = document.querySelector('#main-nav a[href="' + page + '"]');
-    if (link) link.classList.add('active');
-  });
-
-  // Load footer
-  load('fdc-footer', 'footer.html');
-})();
-
 // ── Mobile nav toggle ───────────────────────────────────────────────────────
-// Called from hamburger button onclick. Works after header include loads
-// because onclick is re-evaluated from the injected HTML.
 function toggleNav(btn) {
   const nav = document.getElementById('main-nav');
   if (!nav) return;
@@ -72,6 +27,10 @@ function switchTab(btn, targetId) {
 
 // ── Scroll fade-in ──────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function () {
+  const page = location.pathname.split('/').pop() || 'index.html';
+  const activeLink = document.querySelector('#main-nav a[href="' + page + '"]');
+  if (activeLink) activeLink.classList.add('active');
+
   const observer = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       if (e.isIntersecting) {

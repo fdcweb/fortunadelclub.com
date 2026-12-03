@@ -342,6 +342,3 @@ footer { background: #004B66; padding: 52px 24px 28px; color: #B8D4E0; }
   .footer-top { grid-template-columns: 1fr; gap: 28px; }
   .footer-bottom { flex-direction: column; text-align: center; }
 }
-
-/* Shared include placeholders — hidden until JS replaces them */
-#fdc-ann-bar, #fdc-header, #fdc-footer { display: none; }
