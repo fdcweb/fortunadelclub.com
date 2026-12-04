@@ -2,7 +2,7 @@
 
 **Status:** Authoritative project policy and technical context for contributors
 **Maintained by:** FDC Web Manager and approved contributors
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-04
 **Repository:** https://github.com/fdcweb/fortunadelclub.com
 **Live site:** https://fortunadelclub.com
 
@@ -116,8 +116,11 @@ The primary public contact and Operations number have distinct roles and must no
 - Before updating a draw, verify the specific official notification, capture the source and publication date in the working record, and reconcile page copy, metadata, structured data, announcement bar, `draws.html`, `fdc-updates.html`, and `llms.txt` where applicable.
 - Clearly distinguish “tickets open,” “upcoming,” and “concluded.” A scheduled date does not by itself prove a draw occurred; do not label it “held” without verification.
 - Mark superseded draws concluded only after checking the relevant official information. Retain archived information only when it is clearly labeled historical and remains accurate.
-- **BR-113 — Kerala Christmas New Year Bumper 2026-27:** the FDC Web Manager confirmed **1,08,00,000 total tickets** and **12 series**. The earlier `PROJECT_CONTEXT.md` value of 1,08,000 was incorrect. The current site source also presents BR-113 as tickets open/upcoming and gives a scheduled date of 1-Feb-2027; recheck current official status before publishing any subsequent update. **Independent reconciliation of the complete prize structure and aggregate prize value against the official notification remains pending.** Do not treat other prize or ticket details as independently reconciled by this context update.
-- Current local content labels BR-112 (Pooja Bumper 2026) and earlier listed bumpers as concluded. These are implementation observations, not independent confirmations of each draw’s official result.
+- **BR-113 — Kerala Christmas New Year Bumper 2026-27:** the FDC Web Manager confirmed **1,08,00,000 total tickets** and **12 series**. The earlier `PROJECT_CONTEXT.md` value of 1,08,000 was incorrect. The site lists tickets as open and the draw as scheduled for 1-Feb-2027; a scheduled date is not a completed draw. The full prize structure, aggregate prize value, and commission remain unreconciled against the official notification. Do not treat the other listed BR-113 details as independently verified.
+- **BR-112 — Kerala Pooja Bumper 2026:** the Directorate's results listing includes the draw dated 28-Nov-2026. Its official Gazette notification, [G.O.(P) No.86/2026/TAXES](https://statelottery.kerala.gov.in/images/pdf/prize-structure/GO-BR-112.pdf), dated 19-Sep-2026, confirms the ₹300 ticket price, 45 lakh tickets across five series, 342,940 prizes totaling ₹39,11,20,000, and commission of ₹3,91,12,000. The linked result endpoint itself was not independently verified because its TLS certificate had expired when checked; the Directorate's results listing was accessible.
+- **BR-111 — Kerala Thiruvonam Bumper 2026:** the official prize-structure PDF is an image-only scan and could not be reconciled in this review. An official results listing confirming completion was not located. Pages now label its result status as requiring verification; retain that qualification.
+- Goa's official homepage and results page were accessible during this review. The Rajshree 10/300 schedules, ticket prices, and prize structures were not independently reconciled against specific official notifications; existing displayed figures have not been changed.
+- BR-110 and BR-109 are retained as concluded in current site content; their individual results were not re-verified in this task.
 
 ## 6. Audit observations and Task 03 local validation
 
@@ -128,12 +131,13 @@ The following preserves the pre-change audit findings and distinguishes the Task
 - A same-viewport settled homepage screenshot before and after the change was pixel-identical in the local browser test. The browser test environment aborted one routine GA4 page-view collection request during navigation; synthetic event checks used a stub and did not initiate customer communications.
 - Shared navigation and footer links are now in initial HTML across all site pages. Some pages may still need contextual in-body internal links; that content opportunity remains open.
 - Mobile Core Web Vitals still require field monitoring. The audit recorded mobile origin CLS **0.130**, Kerala bumper CLS **0.170**, and a local value of **0.4501** affecting `section.page-hero`. The Task 03 lab result does not independently verify or explain those field/local audit values.
-- Contact-role inconsistencies exist on multiple pages: some content labels the primary number as Operations, although the confirmed Operations number is different. Correct roles and all dependent public references only under a separately approved implementation task.
-- Public-facing editorial terminology needs cleanup against the policy in this document.
+- **Task 04:** corrected the reviewed Operations contact labels and destinations to +91 90610 39049, retaining +91 96450 49039 as the primary public contact. Updated the homepage FAQ, Kerala bumper, FDC Updates page, and relevant shared/public references. The administrator number, email, and address were retained; see open verification questions before changing them.
+- **Task 04:** removed identified internal editorial wording from public content and `llms.txt`, updated duration phrasing to “Serving Since 2017,” and replaced several third-party Goa result links with the accessible Directorate results page. Response-time language now expresses an aim rather than a guarantee where reviewed.
 - Structured data needs further semantic validation.
 - Existing `llms.txt` needs content refinement and factual consistency checks.
-- BR-113’s full prize structure and aggregate prize value still need independent reconciliation against its official notification.
-- Accessibility and reachability of official external references need further verification.
+- BR-113's official notification, full prize structure, aggregate prize value, and commission still need reconciliation. BR-111's official result and prize details also remain unverified.
+- Goa Rajshree draw schedules, ticket prices, prize structures, series information, and values still require verification against the relevant official notifications. The official Goa homepage and results page were accessible; that does not verify the details on FDC pages.
+- Accessibility of individual official links and endpoints remains subject to rechecking; an automated 403, 429, or timeout alone is not evidence that a link is broken.
 
 The remaining content, factual, and structured-data items are not completed by Task 03 and require separate authorization as applicable. Do not treat the lab measurements above as deployment or field-performance approval.
 
@@ -154,8 +158,11 @@ These are status checks or decisions, not approved code changes:
 4. **Official references:** verify accessibility and the authoritative status of each external source before relying on it.
 5. **Address spelling:** confirm whether “Panjim” or “Panaji” should be used consistently; the current site uses both.
 6. **Outbound-link policy:** clarify whether “official government sources only” governs lottery fact citations (recommended scope) or every outbound link, given existing social, community, video, and third-party links.
-7. **BR-113:** reconcile the complete prize structure and aggregate prize value against the official notification.
-8. **Webmaster status claims:** retain no “complete” status for GSC/Bing submissions or GA4 receipt until the relevant account evidence is recorded.
+7. **BR-113:** locate and reconcile the official notification, complete prize structure, aggregate prize value, and commission. Keep the manager-confirmed ticket count/series distinct from independently verified information.
+8. **BR-111:** verify the official result and prize structure; the linked prize PDF currently available for review is image-only.
+9. **Goa lottery facts:** verify Rajshree 10 and Rajshree 300 schedules, face values, series, and prize structures against current official notifications.
+10. **Business claims:** confirm the existing 1,600+ participants-served claim and any legal-form statement with the FDC Web Manager before reusing or expanding them. The 2017 founding year is used as “Serving Since 2017”; the administrator contact, email, and address remain retained but were not independently reconfirmed.
+11. **Webmaster status claims:** retain no “complete” status for GSC/Bing submissions or GA4 receipt until the relevant account evidence is recorded.
 
 ## 9. Development workflow and content maintenance
 
@@ -212,7 +219,8 @@ Entries below preserve the prior project history. They are not a current task li
 | 2026-09-29 | BR-111 marked concluded; BR-112 added as upcoming/open; archived BR-111 prize structure restored. |
 | 2026-12-01 | BR-113 added as tickets open/upcoming and earlier bumper statuses updated. The historical note gave an incorrect total of 1,08,000 tickets; the FDC Web Manager has confirmed 1,08,00,000 tickets across 12 series. Full prize-structure and aggregate-value reconciliation remains pending. |
 | 2026-12-03 | Reconciled `PROJECT_CONTEXT.md` against the current repository and supplied audit decisions; corrected status, contact roles, page/sitemap counts, and BR-113 ticket count; recorded unresolved verification items. No website implementation files changed. |
-| 2026-12-03 | Task 03 implementation: added deterministic static rendering for the announcement bar, header, and footer; generated markup in all 19 site pages while preserving the 404 announcement exclusion; removed runtime fragment requests; retained page interactions; added renderer tests and maintenance/rollback instructions. Local implementation only; not pushed or deployed. |
+| 2026-12-03 | Task 03 implementation: added deterministic static rendering for the announcement bar, header, and footer; generated markup in all 19 site pages while preserving the 404 announcement exclusion; removed runtime fragment requests; retained page interactions; added renderer tests and maintenance/rollback instructions. The implementation was committed and pushed to `main` as `4f82d2b`; local laboratory measurements do not establish CrUX improvement. |
+| 2026-12-04 | Task 04: corrected reviewed contact roles and response claims; reconciled BR-112 against its official Gazette and results listing; changed BR-111 status wording to verification-needed; retained unreconciled BR-113 and Goa lottery details with explicit verification notes; refined editorial wording and `llms.txt`; updated Goa results references. |
 
 ### Retained historical Git references
 

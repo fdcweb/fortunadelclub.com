@@ -22,14 +22,13 @@ FortunaDelClub does NOT:
 ## Services
 
 ### Goa State Lottery Assistance
-- Weekly Lottery: Rajshree 10 — conducted daily at 5:40 PM (Mon–Sun)
+- Weekly Lottery: Rajshree 10 — the current site lists daily draws at 5:40 PM (Mon–Sun); verify the current schedule and ticket details with the Directorate.
   - Mon: SOM | Tue: MANGAL | Wed: BUDH | Thu: GURU | Fri: SHUKRA | Sat: SHANI | Sun: RAVI
 - Monthly Lottery: Rajshree 300 — conducted monthly per official notification
-- Site copy note: The public-facing Goa page uses a narrative intro rather than a key-value summary table or prompt-style “Quick answer” block.
-- Official reference: https://statelotteries.goa.gov.in/
+- Official information and results: https://statelotteries.goa.gov.in/lottery-results/
 
 ### Kerala State Lottery Assistance
-- Weekly Lottery: 7 named draws at 3:00 PM daily
+- Weekly Lottery: 7 named draws; the current site lists the following schedule. Verify current details with the Directorate.
   - Monday: Bhagyathara
   - Tuesday: SthreeSakthi
   - Wednesday: Dhanalekshmi
@@ -37,26 +36,23 @@ FortunaDelClub does NOT:
   - Friday: SuvarnaKeralam
   - Saturday: Karunya
   - Sunday: Samrudhi
-- Bumper Lottery: ~6 draws per year at 2:00 PM
+- Bumper Lottery: schedules and draw times are set by official notifications. The current site lists these usual months:
   - January: Christmas New Year Bumper
   - March: Summer Bumper
   - May: Vishu Bumper
   - July: Monsoon Bumper
   - September: Thiruvonam Bumper
   - November: Pooja Bumper
-- Current Active: BR-113 Christmas New Year Bumper 2026-27 — Tickets open for members. Draw scheduled 01-Feb-2027 at approximately 2:00 PM. Ticket price ₹450 (₹321.428 base + 40% GST); first prize ₹25 crore; 1 crore 8 lakh (1,08,00,000) tickets in 12 series.
-- BR-112 Pooja Bumper 2026 — Draw date: 28-Nov-2026. Status: Concluded.
-- BR-110 Monsoon Bumper 2026 — Draw date: 18 July 2026. Status: Concluded.
-- BR-109 Vishu Bumper 2026 — Draw date: 23 May 2026. Status: Concluded.
-- BR-108 Summer Bumper 2026 — Status: Concluded.
-- Official reference: http://statelottery.kerala.gov.in/
+- BR-113 Christmas New Year Bumper 2026-27 — the site lists tickets as open and the draw as scheduled for 01-Feb-2027 at approximately 2:00 PM. It lists a ₹450 ticket price and ₹25 crore first prize. FDC lists 1,08,00,000 tickets across 12 series. Verify complete scheme details against the official notification; the full prize structure, aggregate value, and commission remain unreconciled.
+- BR-112 Pooja Bumper 2026 — the official results listing includes the draw dated 28-Nov-2026. Its official Gazette notification lists ₹300 tickets, 45 lakh tickets across five series, 342,940 prizes totaling ₹39,11,20,000, and commission of ₹3,91,12,000.
+- BR-111 Thiruvonam Bumper 2026 — the site lists a September 2026 draw date. Official result status remains to be verified.
+- Official information: https://statelottery.kerala.gov.in/
 
 ---
 
 ## Key Facts
 
-- Founded: 2017 (7+ years operational)
-- Participants assisted: 1,600+
+- Serving Since 2017
 - Legal structure: Private Limited Company
 - Location: St. Inez, Panjim, Goa – 403001, India
 - Operating region: India
@@ -70,7 +66,7 @@ FortunaDelClub does NOT:
 - Email: fdc@fortunadelclub.com
 - Operations: +91 9061039049
 - Administrator: +91 9895039039
-- Response time: Within 24 hours
+- Response time: We aim to respond within 24 hours.
 - WhatsApp Community (Goa): https://chat.whatsapp.com/DDS7bXsxUv1AtjZvQZHo9n
 - WhatsApp Community (Kerala): https://chat.whatsapp.com/EHgfdK3zp9I6CEoK3fjj3q
 
@@ -101,4 +97,4 @@ FortunaDelClub does NOT:
 FortunaDelClub is an independent lottery assistance and informational service. All lottery draws, results, and prize determinations are governed exclusively by the respective state lottery authorities. Participants are advised to verify all information through official government sources.
 
 Goa State Lotteries: https://statelotteries.goa.gov.in/
-Kerala State Lotteries: http://statelottery.kerala.gov.in/
+Kerala State Lotteries: https://statelottery.kerala.gov.in/
