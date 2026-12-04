@@ -233,6 +233,13 @@ tbody tr { border-bottom: 1px solid var(--border); transition: background var(--
 tbody tr:hover { background: var(--gold-pale); }
 tbody td { padding: 13px 16px; color: var(--deep); }
 tbody td:first-child { font-weight: 500; }
+.ticket-format-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; }
+.ticket-number-example { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 18px 0; padding: 18px; background: var(--cream); border-radius: var(--radius); }
+.ticket-number-part { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 88px; }
+.ticket-number-part code { display: block; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--white); color: var(--deep); font-size: clamp(1.15rem, 4vw, 1.65rem); font-weight: 600; letter-spacing: .06em; }
+.ticket-number-part span { color: var(--muted); font-size: .8rem; text-align: center; }
+.ticket-example-separator { color: var(--muted); font-size: 1.4rem; }
+.ticket-example-note { color: var(--muted); font-size: .85rem; }
 
 /* ── Badges ── */
 .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: .75rem; font-weight: 500; }

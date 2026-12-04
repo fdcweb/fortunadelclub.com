@@ -22,9 +22,11 @@ FortunaDelClub does NOT:
 ## Services
 
 ### Goa State Lottery Assistance
-- Weekly Lottery: Rajshree 10 — the current site lists daily draws at 5:40 PM (Mon–Sun); verify the current schedule and ticket details with the Directorate.
+- Rajshree 10 Evening: seven day-specific weekly schemes are listed for 5:40 PM. The 6-Mar-2026 Gazette gives the format XY-ABCD (series 00-99, number 0000-9999) and a 10,00,000 ticket count; its printing clause makes actual printing market-dependent. Do not equate possible combinations with tickets issued or sold.
   - Mon: SOM | Tue: MANGAL | Wed: BUDH | Thu: GURU | Fri: SHUKRA | Sat: SHANI | Sun: RAVI
-- Monthly Lottery: Rajshree 300 — conducted monthly per official notification
+- Rajshree 300: the 8-Jan-2026 Gazette specifies a ₹300 ticket, monthly draw on the third Tuesday at 6:30 PM, series A/B, numbers 200000-399999, and 4,00,000 tickets printed for that scheme. This page does not imply it is Goa's only monthly scheme.
+- FDC operational information: retailers may return unsold tickets, and actual printing, issuance, and sales can differ. Any treatment of unsold or unprinted-ticket prizes, including a redraw or first-prize allocation, is scheme-specific and must be checked in the applicable notification.
+- Ticket format guide: https://fortunadelclub.com/goa-ticket-format.html
 - Official information and results: https://statelotteries.goa.gov.in/lottery-results/
 
 ### Kerala State Lottery Assistance
@@ -36,6 +38,7 @@ FortunaDelClub does NOT:
   - Friday: SuvarnaKeralam
   - Saturday: Karunya
   - Sunday: Samrudhi
+- Regular weekly tickets: six-digit numbers 100000-999999; 9,00,000 possible numbers per series. The seven 10-Nov-2025 Gazette notifications each list ₹50 tickets, 12 series, and 1,08,00,000 tickets printed. FDC's operational understanding is that weekly tickets are generally printed and sold in full quantities, but this is not guaranteed for every draw. Agent commission is separate from participant prize amounts; last-four-digit categories are stated as “up to.”
 - Bumper Lottery: schedules and draw times are set by official notifications. The current site lists these usual months:
   - January: Christmas New Year Bumper
   - March: Summer Bumper
@@ -43,9 +46,11 @@ FortunaDelClub does NOT:
   - July: Monsoon Bumper
   - September: Thiruvonam Bumper
   - November: Pooja Bumper
-- BR-113 Christmas New Year Bumper 2026-27 — the site lists tickets as open and the draw as scheduled for 01-Feb-2027 at approximately 2:00 PM. It lists a ₹450 ticket price and ₹25 crore first prize. FDC lists 1,08,00,000 tickets across 12 series. Verify complete scheme details against the official notification; the full prize structure, aggregate value, and commission remain unreconciled.
+- Kerala bumper number ranges use six-digit groups from 100000-199999 through 900000-999999. Issuance may be progressive; possible, printed, issued, sold, and prize-eligible quantities are distinct.
+- BR-113 Christmas New Year Bumper 2026-27 — FDC currently lists a 1-Feb-2027 draw date and open status, but the official scheme notification was not found on the Directorate's published prize-structure page as of 4-Dec-2026. The FDC Web Manager confirms a maximum quantity of 1,08,00,000 across 12 series; this does not establish tickets printed, issued, or sold. Ticket price, draw time, prize structure, aggregate value, and commission remain unverified.
 - BR-112 Pooja Bumper 2026 — the official results listing includes the draw dated 28-Nov-2026. Its official Gazette notification lists ₹300 tickets, 45 lakh tickets across five series, 342,940 prizes totaling ₹39,11,20,000, and commission of ₹3,91,12,000.
-- BR-111 Thiruvonam Bumper 2026 — the site lists a September 2026 draw date. Official result status remains to be verified.
+- BR-111 Thiruvonam Bumper 2026 — the official Gazette notification lists ₹500 tickets and 90 lakh tickets across 10 series; maximum prize amount is ₹125,54,00,000, with agent commission ₹12,55,40,000 reported separately. Official result status remains to be verified.
+- Kerala ticket number guide: https://fortunadelclub.com/kerala-ticket-format.html
 - Official information: https://statelottery.kerala.gov.in/
 
 ---
