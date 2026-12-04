@@ -41,12 +41,12 @@
 <!-- FDC:ANN-BAR:END --><!-- FDC:HEADER:START -->
 <header role="banner">
   <div class="nav-inner">
-    <a href="index.html" class="logo" aria-label="FortunaDelClub Home">
+    <a href="/" class="logo" aria-label="FortunaDelClub Home">
       <img src="assets/logo.png" alt="FortunaDelClub – Lottery Assistance for Goa and Kerala" class="logo-image" style="width: 42px; height: 42px; max-width: 42px; max-height: 42px;" />
       <div><span class="logo-name">FortunaDelClub</span><span class="logo-tag">Lottery Assistance Service</span></div>
     </a>
     <nav role="navigation" aria-label="Main" id="main-nav">
-      <a href="index.html">Home</a>
+      <a href="/">Home</a>
       <a href="goa-lottery.html">Goa Lottery</a>
       <a href="kerala-lottery.html">Kerala Lottery</a>
       <a href="draws.html">Draws</a>
@@ -55,7 +55,8 @@
       <a href="fdc-updates.html">Updates</a>
       <a href="contact.html" class="nav-cta">Contact</a>
     </nav>
-    <button class="hamburger" aria-label="Open menu" aria-expanded="false" onclick="toggleNav(this)">
+    <noscript><style>@media(max-width:640px){#main-nav{display:flex;position:absolute;top:68px;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--white);padding:16px;gap:4px;box-shadow:0 8px 24px rgba(0,0,0,.3)}.hamburger{display:none}}</style></noscript>
+    <button class="hamburger" aria-label="Open menu" aria-controls="main-nav" aria-expanded="false" onclick="toggleNav(this)">
       <span></span><span></span><span></span>
     </button>
   </div>
@@ -120,6 +121,7 @@
 <section class="cta-band">
   <h2>Need Help Understanding Your Goa Lottery Ticket?</h2>
   <p>Contact FortunaDelClub via WhatsApp for assistance with ticket verification and result checking guidance.</p>
+  <p style="margin-top:12px">Related information: <a href="goa-weekly.html">Rajshree 10 weekly draws</a> and <a href="goa-monthly.html">Rajshree 300 monthly draws</a>.</p>
   <div class="cta-actions">
     <a href="https://wa.me/919645049039?text=Hi%20FDC%2C%20I%27d%20like%20help%20verifying%20my%20Goa%20lottery%20ticket" target="_blank" rel="noopener" class="btn-wa wa-cta" data-lottery-type="goa" data-draw-type="ticket-format" data-cta-position="cta-band">💬 Get Goa Details</a>
     <a href="goa-lottery.html" class="btn-outline">← Goa Lottery Overview</a>
@@ -136,7 +138,7 @@
   <div class="footer-inner">
     <div class="footer-top">
       <div class="footer-brand">
-        <a href="index.html" class="logo">
+        <a href="/" class="logo">
           <img src="assets/logo.png" alt="FortunaDelClub – Lottery Assistance for Goa and Kerala" class="logo-image" style="width: 42px; height: 42px; max-width: 42px; max-height: 42px;" />
           <div><span class="logo-name">FortunaDelClub</span><span class="logo-tag">Lottery Assistance Service</span></div>
         </a>
@@ -188,7 +190,7 @@
       </p>
     </div>
   </div>
-  <!-- Structured Data: Organization (appears on every page) -->
+  <!-- Structured Data: Organization -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -196,24 +198,25 @@
     "@id": "https://fortunadelclub.com/#organization",
     "name": "FortunaDelClub",
     "alternateName": "FDC",
-    "url": "https://fortunadelclub.com",
+    "url": "https://fortunadelclub.com/",
     "logo": "https://fortunadelclub.com/assets/logo.png",
+    "description": "Independent lottery assistance and informational service for Goa State Lottery and Kerala State Lottery.",
+    "foundingDate": "2017",
     "email": "fdc@fortunadelclub.com",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "St. Inez",
-      "addressLocality": "Panaji",
-      "addressRegion": "Goa",
-      "postalCode": "403001",
-      "addressCountry": "IN"
-    },
     "areaServed": "IN",
-    "contactPoint": {
-      "@type": "ContactPoint",
-      "telephone": "+91-9645049039",
-      "contactType": "customer service",
-      "email": "fdc@fortunadelclub.com"
-    },
+    "contactPoint": [
+      {
+        "@type": "ContactPoint",
+        "telephone": "+919645049039",
+        "contactType": "customer service",
+        "email": "fdc@fortunadelclub.com"
+      },
+      {
+        "@type": "ContactPoint",
+        "telephone": "+919061039049",
+        "contactType": "operations"
+      }
+    ],
     "sameAs": [
       "https://www.facebook.com/fortunadelclub/",
       "https://www.instagram.com/fortunadelclub/",

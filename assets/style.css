@@ -336,6 +336,8 @@ footer { background: #004B66; padding: 52px 24px 28px; color: #B8D4E0; }
 @media (max-width: 640px) {
   nav { display: none; }
   nav.open { display: flex; flex-direction: column; position: absolute; top: 68px; left: 0; right: 0; background: var(--deep); padding: 16px; gap: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+  nav.open a:not(.nav-cta) { color: var(--white); }
+  nav.open a:not(.nav-cta):hover, nav.open a:not(.nav-cta).active { background: rgba(255,255,255,.12); color: var(--white); border-bottom-color: var(--gold-light); }
   .hamburger { display: flex; }
   .hero-stats { gap: 24px; }
   .three-col { grid-template-columns: 1fr; }

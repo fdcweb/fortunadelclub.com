@@ -8,6 +8,7 @@ function toggleNav(btn) {
   if (!nav) return;
   const open = nav.classList.toggle('open');
   btn.setAttribute('aria-expanded', open);
+  btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
 }
 
 // ── Tab switching ───────────────────────────────────────────────────────────
@@ -28,8 +29,13 @@ function switchTab(btn, targetId) {
 // ── Scroll fade-in ──────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function () {
   const page = location.pathname.split('/').pop() || 'index.html';
-  const activeLink = document.querySelector('#main-nav a[href="' + page + '"]');
-  if (activeLink) activeLink.classList.add('active');
+  const activeLink = document.querySelector(
+    page === 'index.html' ? '#main-nav a[href="/"]' : '#main-nav a[href="' + page + '"]'
+  );
+  if (activeLink) {
+    activeLink.classList.add('active');
+    activeLink.setAttribute('aria-current', 'page');
+  }
 
   const observer = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
