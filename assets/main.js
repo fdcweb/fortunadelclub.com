@@ -28,13 +28,17 @@ function switchTab(btn, targetId) {
 
 // ── Scroll fade-in ──────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function () {
-  const page = location.pathname.split('/').pop() || 'index.html';
-  const activeLink = document.querySelector(
-    page === 'index.html' ? '#main-nav a[href="/"]' : '#main-nav a[href="' + page + '"]'
-  );
+  const pathname = location.pathname.replace(/\/+$/, '');
+  const page = pathname.split('/').pop() || 'index.html';
+  const isKeralaReference = /^\/kerala-(weekly|bumper)\//.test(pathname);
+  const activeLink = isKeralaReference
+    ? document.querySelector('#main-nav a[href$="kerala-lottery.html"]')
+    : document.querySelector(
+        page === 'index.html' ? '#main-nav a[href="/"]' : '#main-nav a[href="' + page + '"]'
+      );
   if (activeLink) {
     activeLink.classList.add('active');
-    activeLink.setAttribute('aria-current', 'page');
+    activeLink.setAttribute('aria-current', isKeralaReference ? 'location' : 'page');
   }
 
   const observer = new IntersectionObserver(function (entries) {

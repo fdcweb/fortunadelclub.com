@@ -60,7 +60,7 @@
       }
 
       // Official result outbound clicks (explicit domains)
-      var officialRegex = /myrajshree\.com|statelotteries\.goa\.gov\.in/;
+      var officialRegex = /myrajshree\.com|statelotteries\.goa\.gov\.in|statelottery\.kerala\.gov\.in/;
       if (officialRegex.test(href)) {
         safeGtagEvent('official_result_click', { page_location: location.href, page_title: document.title, outbound_url: href });
         return;
