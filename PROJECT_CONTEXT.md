@@ -44,6 +44,7 @@ Before any content or code change is approved for publication, verify that:
 5. Participants are reminded to confirm official information and follow applicable laws.
 6. Canonical URLs, accessibility, structured data, and internal links remain accurate.
 7. The change is documented here or in an approved history document, reviewed by the FDC Web Manager, and explicitly approved before deployment or publication. Do not push or deploy work without approval.
+8. Every new public content page must include a contextual WhatsApp information CTA and, except for `404.html`, the static floating WhatsApp icon. Direct enquiries must use `919645049039`, relevant page-specific prefilled text, and existing GA4 tracking conventions. Community invitations are tracked separately.
 
 For official lottery schedules, results, prize structures, and rules, use the relevant government source as the authority. Existing social, community, and service links are not official information sources. The older blanket wording “external links point to official government sources only” needs clarification before applying it to all outbound links; see **Open verification and policy questions**.
 
@@ -111,6 +112,9 @@ The primary public contact and Operations number have distinct roles and must no
 - GA4 initialization is implemented in `assets/ga4.js` with measurement ID `G-G79CKSSW2H`; the local HTML pages load this script.
 - The click handler implements the event names `whatsapp_click`, `phone_click`, `email_click`, and `official_result_click`. This confirms source implementation only; it does **not** confirm events are being received or reported by GA4.
 - GA4 Realtime/event receipt still requires verification in the GA4 property.
+- Permanent WhatsApp rules: every public sitemap page, except `404.html`, must contain a page-specific static WhatsApp information CTA and the shared static floating information icon. Direct WhatsApp enquiries use only `919645049039` with a meaningful encoded message relevant to the page or draw. Community invitation links remain unchanged and are tracked separately.
+- The static CTA and floating component source and page-specific message map live in `assets/includes/whatsapp-page-cta.html`, `assets/includes/whatsapp-floating.html`, and `tools/render_shared_components.py`.
+- The GA4 click handler detects direct `wa.me` links and `chat.whatsapp.com` community links from their validated hostnames. Direct enquiries emit `whatsapp_click`; community invitations emit `whatsapp_community_click`. Preserve `page_location`, `page_title`, `CTA_position`, `lottery_type`, and `draw_type`; where applicable, include `draw_code` and `enquiry_type`. A WhatsApp click records intent only; it does not confirm that a message was sent.
 - Google Search Console access and the valid 18-URL sitemap have been verified. The current record does not conclusively establish the property’s ownership/verification state or whether the sitemap was submitted and accepted/processed; confirm these in GSC before marking complete. Do not reproduce the verification token in this document.
 - Older notes alternately mark Bing sitemap submission complete and pending. No verification evidence is recorded here; Bing Webmaster Tools verification, site ownership, and sitemap submission/processing remain **unverified**.
 

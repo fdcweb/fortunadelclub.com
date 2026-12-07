@@ -1,6 +1,8 @@
 import tempfile
 import unittest
 from pathlib import Path
+import re
+from urllib.parse import urlparse, parse_qs, unquote
 
 from tools.render_shared_components import GenerationError, render_pages, write_pages
 
@@ -109,6 +111,48 @@ class SharedComponentRendererTests(unittest.TestCase):
         nested_markup = updates[future_page]
         self.assertIn('href="../../index.html"', nested_markup)
         self.assertIn('src="../../assets/logo.svg"', nested_markup)
+
+    def test_repository_sitemap_pages_have_page_specific_whatsapp_ctas(self) -> None:
+        repository_root = Path(__file__).resolve().parents[1]
+        sitemap = (repository_root / "sitemap.xml").read_text(encoding="utf-8")
+        urls = re.findall(r"<loc>(.*?)</loc>", sitemap)
+        self.assertEqual(len(urls), 32)
+
+        for url in urls:
+            relative = url.replace("https://fortunadelclub.com/", "")
+            page = repository_root / (relative or "index.html")
+            markup = page.read_text(encoding="utf-8")
+            self.assertIn("FDC:WA-CTA:START", markup, relative)
+            self.assertIn("FDC:WA-FLOAT:START", markup, relative)
+            self.assertIn("https://wa.me/919645049039?text=", markup, relative)
+
+    def test_public_direct_whatsapp_links_use_primary_number_and_messages(self) -> None:
+        repository_root = Path(__file__).resolve().parents[1]
+        direct_links = re.findall(
+            r"https://wa\.me/[0-9]+(?:\?[^\"' <]+)?",
+            "\n".join(
+                path.read_text(encoding="utf-8")
+                for path in repository_root.rglob("*.html")
+                if "assets/includes" not in str(path)
+            ),
+        )
+        self.assertTrue(direct_links)
+        for href in direct_links:
+            parsed = urlparse(href)
+            self.assertEqual(parsed.path, "/919645049039")
+            message = parse_qs(parsed.query).get("text", [""])[0]
+            self.assertTrue(unquote(message).strip())
+            self.assertNotIn("Connect-from-", unquote(message))
+
+    def test_community_invites_remain_unchanged(self) -> None:
+        repository_root = Path(__file__).resolve().parents[1]
+        html = "\n".join(
+            path.read_text(encoding="utf-8")
+            for path in repository_root.rglob("*.html")
+            if "assets/includes" not in str(path)
+        )
+        self.assertIn("https://chat.whatsapp.com/DDS7bXsxUv1AtjZvQZHo9n", html)
+        self.assertIn("https://chat.whatsapp.com/EHgfdK3zp9I6CEoK3fjj3q", html)
 
 
 if __name__ == "__main__":

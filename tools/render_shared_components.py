@@ -10,6 +10,7 @@ import stat
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import quote
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,11 +20,51 @@ COMPONENTS = (
     ("FOOTER", "assets/includes/footer.html", "fdc-footer"),
 )
 ANN_BAR_EXCLUDED = "<!-- FDC:ANN-BAR:EXCLUDED -->"
+WA_PRIMARY_NUMBER = "919645049039"
+WA_CTA_MARKER_START = "<!-- FDC:WA-CTA:START -->"
+WA_CTA_MARKER_END = "<!-- FDC:WA-CTA:END -->"
+WA_FLOAT_MARKER_START = "<!-- FDC:WA-FLOAT:START -->"
+WA_FLOAT_MARKER_END = "<!-- FDC:WA-FLOAT:END -->"
 MARKER_PREFIX = re.compile(r"<!--\s*FDC:", re.IGNORECASE)
 LOCAL_ATTRIBUTE = re.compile(
     r"""(?P<attribute>\b(?:href|src)\s*=\s*)(?P<quote>["'])(?P<url>[^"']+)(?P=quote)""",
     re.IGNORECASE,
 )
+
+WHATSAPP_PAGES = {
+    "index.html": ("Get More Information", "Hi FDC, I'd like to know more about your Lottery Assistance Service.", "general", "home"),
+    "goa-lottery.html": ("Get Goa Details", "Hi FDC, I'd like to know more about Goa State Lottery assistance.", "goa", "hub"),
+    "kerala-lottery.html": ("Get Kerala Details", "Hi FDC, I'd like to know more about Kerala State Lottery assistance.", "kerala", "hub"),
+    "draws.html": ("Get Draw Details", "Hi FDC, I'd like more information about the lottery draw schedules.", "general", "schedules"),
+    "faq.html": ("Get Further Clarification", "Hi FDC, I'd like further clarification about your Lottery Assistance Service.", "general", "faq"),
+    "about.html": ("Explore FDC Services", "Hi FDC, I'd like to know more about FortunaDelClub and its assistance services.", "general", "about"),
+    "contact.html": ("Get in Touch", "Hi FDC, I'd like to contact FortunaDelClub about Lottery Assistance Service.", "general", "contact"),
+    "fdc-updates.html": ("Get Update Information", "Hi FDC, I'd like more information about current lottery updates and FDC services.", "general", "updates"),
+    "goa-weekly.html": ("Get Goa Details", "Hi FDC, I'd like more information about Goa Rajshree 10.", "goa", "rajshree10"),
+    "goa-monthly.html": ("Get Goa Details", "Hi FDC, I'd like more information about Goa Rajshree 300.", "goa", "rajshree300"),
+    "goa-ticket-format.html": ("Get Ticket Clarification", "Hi FDC, I'd like help understanding the Goa lottery ticket format.", "goa", "ticket-format"),
+    "kerala-weekly.html": ("Explore Weekly Lotteries", "Hi FDC, I'd like more information about Kerala weekly lotteries.", "kerala", "weekly-hub"),
+    "kerala-weekly/bhagyathara.html": ("Get Draw Details", "Hi FDC, I'd like more information about Bhagyathara weekly lottery.", "kerala", "bhagyathara"),
+    "kerala-weekly/sthree-sakthi.html": ("Get Draw Details", "Hi FDC, I'd like more information about SthreeSakthi weekly lottery.", "kerala", "sthree-sakthi"),
+    "kerala-weekly/dhanalekshmi.html": ("Get Draw Details", "Hi FDC, I'd like more information about Dhanalekshmi weekly lottery.", "kerala", "dhanalekshmi"),
+    "kerala-weekly/karunya-plus.html": ("Get Draw Details", "Hi FDC, I'd like more information about Karunya Plus weekly lottery.", "kerala", "karunya-plus"),
+    "kerala-weekly/suvarna-keralam.html": ("Get Draw Details", "Hi FDC, I'd like more information about Suvarna Keralam weekly lottery.", "kerala", "suvarna-keralam"),
+    "kerala-weekly/karunya.html": ("Get Draw Details", "Hi FDC, I'd like more information about Karunya weekly lottery.", "kerala", "karunya"),
+    "kerala-weekly/samrudhi.html": ("Get Draw Details", "Hi FDC, I'd like more information about Samrudhi weekly lottery.", "kerala", "samrudhi"),
+    "kerala-bumper.html": ("Explore Bumper Lotteries", "Hi FDC, I'd like more information about Kerala bumper lotteries.", "kerala", "bumper-hub"),
+    "kerala-bumper/br-113.html": ("Get Bumper Details", "Hi FDC, I'd like more information about Christmas New Year Bumper 2026–27 (BR113).", "kerala", "br113"),
+    "kerala-bumper/br-112.html": ("Get Result Information", "Hi FDC, I'd like information about Pooja Bumper 2026 (BR112) results.", "kerala", "br112"),
+    "kerala-bumper/br-111.html": ("Get Draw Details", "Hi FDC, I'd like more information about Thiruvonam Bumper 2026 (BR111).", "kerala", "br111"),
+    "kerala-bumper/br-110.html": ("Get Draw Details", "Hi FDC, I'd like more information about Monsoon Bumper 2026 (BR110).", "kerala", "br110"),
+    "kerala-bumper/br-109.html": ("Get Draw Details", "Hi FDC, I'd like more information about Vishu Bumper 2026 (BR109).", "kerala", "br109"),
+    "kerala-bumper/br-108.html": ("Get Draw Details", "Hi FDC, I'd like more information about Summer Bumper 2026 (BR108).", "kerala", "br108"),
+    "kerala-bumper/br-107.html": ("Get Draw Details", "Hi FDC, I'd like more information about Christmas New Year Bumper 2025–26 (BR107).", "kerala", "br107"),
+    "kerala-ticket-format.html": ("Get Format Clarification", "Hi FDC, I'd like to understand the Kerala lottery ticket number format.", "kerala", "ticket-format"),
+    "kerala-gallery.html": ("Get Kerala Details", "Hi FDC, I'd like more information about Kerala lottery assistance and FDC services.", "kerala", "gallery"),
+    "privacy-policy.html": ("Get Policy Clarification", "Hi FDC, I'd like clarification about your privacy practices.", "general", "privacy"),
+    "terms-of-use.html": ("Get Terms Clarification", "Hi FDC, I'd like clarification about your terms of use.", "general", "terms"),
+    "responsible-participation.html": ("Get Responsible Participation Clarification", "Hi FDC, I'd like further clarification about responsible participation.", "general", "responsible-participation"),
+}
 
 
 class GenerationError(Exception):
@@ -46,6 +87,10 @@ def component_markers(key: str) -> tuple[str, str]:
 def validate_marker_syntax(page: Path, text: str) -> None:
     known = {
         ANN_BAR_EXCLUDED,
+        WA_CTA_MARKER_START,
+        WA_CTA_MARKER_END,
+        WA_FLOAT_MARKER_START,
+        WA_FLOAT_MARKER_END,
         *(marker(key, position) for key, _, _ in COMPONENTS for position in ("START", "END")),
     }
     for match in MARKER_PREFIX.finditer(text):
@@ -142,6 +187,82 @@ def render_component(
     return text[:start_at] + expected + text[end_after:]
 
 
+def whatsapp_markup(template: str, page_config: tuple[str, str, str, str]) -> str:
+    label, message, lottery_type, draw_type = page_config
+    encoded_message = quote(message, safe="")
+    return (
+        template.replace("{{WA_LABEL}}", label)
+        .replace("{{WA_MESSAGE}}", encoded_message)
+        .replace("{{LOTTERY_TYPE}}", lottery_type)
+        .replace("{{DRAW_TYPE}}", draw_type)
+    )
+
+
+def render_whatsapp_components(
+    page: Path,
+    text: str,
+    cta_template: str | None,
+    float_template: str | None,
+    relative_page: Path,
+    check: bool,
+) -> str:
+    if relative_page.as_posix() == "404.html":
+        for marker in (WA_CTA_MARKER_START, WA_CTA_MARKER_END, WA_FLOAT_MARKER_START, WA_FLOAT_MARKER_END):
+            if marker in text:
+                raise GenerationError(f"{page}: 404 WhatsApp component conflicts with the 404 exclusion")
+        return text
+
+    if cta_template is None or float_template is None:
+        return text
+
+    page_key = relative_page.as_posix()
+    if page_key not in WHATSAPP_PAGES:
+        raise GenerationError(f"{page}: missing WhatsApp page configuration")
+    cta_markup = whatsapp_markup(cta_template, WHATSAPP_PAGES[page_key])
+    float_markup = whatsapp_markup(float_template, WHATSAPP_PAGES[page_key])
+
+    cta_expected = f"{WA_CTA_MARKER_START}\n{cta_markup.strip()}\n{WA_CTA_MARKER_END}"
+    float_expected = f"{WA_FLOAT_MARKER_START}\n{float_markup.strip()}\n{WA_FLOAT_MARKER_END}"
+
+    cta_counts = (text.count(WA_CTA_MARKER_START), text.count(WA_CTA_MARKER_END))
+    float_counts = (text.count(WA_FLOAT_MARKER_START), text.count(WA_FLOAT_MARKER_END))
+    if cta_counts == (0, 0) and float_counts == (0, 0):
+        if check:
+            raise GenerationError(f"{page}: WhatsApp components have not been generated; run the renderer")
+        main_end = text.rfind("</main>")
+        body_end = text.rfind("</body>")
+        if body_end == -1:
+            raise GenerationError(f"{page}: cannot place the WhatsApp components")
+        if main_end == -1:
+            text = text[:body_end] + cta_expected + "\n" + text[body_end:]
+        else:
+            text = text[:main_end] + cta_expected + "\n" + text[main_end:]
+        body_end = text.rfind("</body>")
+        return text[:body_end] + float_expected + "\n" + text[body_end:]
+
+    if cta_counts != (1, 1) or float_counts != (1, 1):
+        raise GenerationError(
+            f"{page}: malformed or duplicate WhatsApp markers "
+            f"(cta={cta_counts}, float={float_counts})"
+        )
+
+    cta_start = text.index(WA_CTA_MARKER_START)
+    cta_end = text.index(WA_CTA_MARKER_END)
+    cta_end_after = cta_end + len(WA_CTA_MARKER_END)
+    current_cta = text[cta_start:cta_end_after]
+    if check and current_cta != cta_expected:
+        raise GenerationError(f"{page}: generated WhatsApp CTA markup is stale; run the renderer")
+    text = text[:cta_start] + cta_expected + text[cta_end_after:]
+
+    float_start = text.index(WA_FLOAT_MARKER_START)
+    float_end = text.index(WA_FLOAT_MARKER_END)
+    float_end_after = float_end + len(WA_FLOAT_MARKER_END)
+    current_float = text[float_start:float_end_after]
+    if check and current_float != float_expected:
+        raise GenerationError(f"{page}: generated floating WhatsApp markup is stale; run the renderer")
+    return text[:float_start] + float_expected + text[float_end_after:]
+
+
 def render_page(
     page: Path,
     text: str,
@@ -185,7 +306,16 @@ def render_page(
             raise GenerationError(f"{page}: cannot place the 404 announcement-bar exclusion marker")
         result = result[:header_at] + ANN_BAR_EXCLUDED + "\n" + result[header_at:]
 
-    return result
+    cta_template = sources.get("WA-CTA")
+    float_template = sources.get("WA-FLOAT")
+    return render_whatsapp_components(
+        page,
+        result,
+        cta_template,
+        float_template,
+        relative_page,
+        check,
+    )
 
 
 def render_pages(root: Path, check: bool = False) -> dict[Path, str]:
@@ -197,6 +327,12 @@ def render_pages(root: Path, check: bool = False) -> dict[Path, str]:
             raise GenerationError(f"{path}: component source is empty")
         validate_marker_syntax(path, content)
         sources[key] = content
+
+    cta_source = root / "assets/includes/whatsapp-page-cta.html"
+    float_source = root / "assets/includes/whatsapp-floating.html"
+    if cta_source.exists() and float_source.exists():
+        sources["WA-CTA"] = read_text(cta_source)
+        sources["WA-FLOAT"] = read_text(float_source)
 
     pages = site_pages(root)
     if not pages:

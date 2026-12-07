@@ -32,17 +32,45 @@
       if (!el) return;
       var href = el.getAttribute('href') || '';
 
-      // WhatsApp CTA clicks (elements explicitly marked with .wa-cta)
-      if (el.classList.contains('wa-cta')) {
-        var pdata = {
-          page_location: location.href,
-          page_title: document.title,
-          CTA_position: el.dataset.ctaPosition || '',
-          lottery_type: el.dataset.lotteryType || '',
-          draw_type: el.dataset.drawType || ''
-        };
-        safeGtagEvent('whatsapp_click', pdata);
-        return;
+      // WhatsApp links are detected from validated hostnames so every direct
+      // enquiry button can be tracked consistently, regardless of CSS class.
+      var parsed;
+      try {
+        parsed = new URL(href, location.href);
+      } catch (e) {
+        parsed = null;
+      }
+      if (parsed) {
+        var hostname = parsed.hostname.toLowerCase();
+        var isCommunity = hostname === 'chat.whatsapp.com';
+        var isDirect =
+          (hostname === 'wa.me' && /^\/919645049039(?:\/)?$/.test(parsed.pathname)) ||
+          (hostname === 'api.whatsapp.com' && /^\/send\/?$/.test(parsed.pathname));
+
+        if (isCommunity) {
+          safeGtagEvent('whatsapp_community_click', {
+            page_location: location.href,
+            page_title: document.title,
+            CTA_position: el.dataset.ctaPosition || 'community',
+            lottery_type: el.dataset.lotteryType || '',
+            draw_type: el.dataset.drawType || '',
+            community_url: parsed.href
+          });
+          return;
+        }
+        if (isDirect) {
+          var directParams = {
+            page_location: location.href,
+            page_title: document.title,
+            CTA_position: el.dataset.ctaPosition || (el.classList.contains('wa-floating') ? 'floating' : (el.classList.contains('btn-wa') ? 'inline' : 'footer')),
+            lottery_type: el.dataset.lotteryType || '',
+            draw_type: el.dataset.drawType || '',
+            enquiry_type: el.dataset.enquiryType || 'information'
+          };
+          if (el.dataset.drawCode) directParams.draw_code = el.dataset.drawCode;
+          safeGtagEvent('whatsapp_click', directParams);
+          return;
+        }
       }
 
       // Telephone clicks (tel:)
