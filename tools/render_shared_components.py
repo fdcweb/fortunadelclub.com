@@ -233,10 +233,14 @@ def render_whatsapp_components(
         body_end = text.rfind("</body>")
         if body_end == -1:
             raise GenerationError(f"{page}: cannot place the WhatsApp components")
-        if main_end == -1:
-            text = text[:body_end] + cta_expected + "\n" + text[body_end:]
-        else:
+        first_section_end = text.find("</section>")
+        if first_section_end != -1:
+            insertion = first_section_end + len("</section>")
+            text = text[:insertion] + "\n" + cta_expected + "\n" + text[insertion:]
+        elif main_end != -1:
             text = text[:main_end] + cta_expected + "\n" + text[main_end:]
+        else:
+            text = text[:body_end] + cta_expected + "\n" + text[body_end:]
         body_end = text.rfind("</body>")
         return text[:body_end] + float_expected + "\n" + text[body_end:]
 

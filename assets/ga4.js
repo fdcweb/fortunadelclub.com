@@ -45,7 +45,9 @@
         var isCommunity = hostname === 'chat.whatsapp.com';
         var isDirect =
           (hostname === 'wa.me' && /^\/919645049039(?:\/)?$/.test(parsed.pathname)) ||
-          (hostname === 'api.whatsapp.com' && /^\/send\/?$/.test(parsed.pathname));
+          (hostname === 'api.whatsapp.com' &&
+            /^\/send\/?$/.test(parsed.pathname) &&
+            parsed.searchParams.get('phone') === '919645049039');
 
         if (isCommunity) {
           safeGtagEvent('whatsapp_community_click', {

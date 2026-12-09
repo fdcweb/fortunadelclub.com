@@ -154,6 +154,15 @@ class SharedComponentRendererTests(unittest.TestCase):
         self.assertIn("https://chat.whatsapp.com/DDS7bXsxUv1AtjZvQZHo9n", html)
         self.assertIn("https://chat.whatsapp.com/EHgfdK3zp9I6CEoK3fjj3q", html)
 
+    def test_shared_whatsapp_cta_source_is_placed_after_the_hero(self) -> None:
+        repository_root = Path(__file__).resolve().parents[1]
+        for page_name in ("index.html", "kerala-bumper.html", "kerala-weekly.html", "goa-lottery.html"):
+            markup = (repository_root / page_name).read_text(encoding="utf-8")
+            first_section_end = markup.find("</section>")
+            cta_marker = markup.find("FDC:WA-CTA:START")
+            self.assertNotEqual(first_section_end, -1)
+            self.assertGreater(cta_marker, first_section_end)
+
 
 if __name__ == "__main__":
     unittest.main()
