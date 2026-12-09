@@ -66,6 +66,20 @@ WHATSAPP_PAGES = {
     "responsible-participation.html": ("Get Responsible Participation Clarification", "Hi FDC, I'd like further clarification about responsible participation.", "general", "responsible-participation"),
 }
 
+# Pages with an equivalent hero button keep it and place the shared CTA after
+# the next content section, rather than repeating the same enquiry immediately.
+WA_AFTER_SECOND_SECTION = {
+    "index.html": "after-services",
+    "goa-weekly.html": "after-draw-details",
+    "goa-monthly.html": "after-draw-details",
+}
+WA_AFTER_HERO = {
+    "goa-lottery.html", "kerala-lottery.html", "draws.html",
+    "goa-ticket-format.html", "kerala-ticket-format.html",
+    "kerala-weekly.html", "kerala-bumper.html",
+    *(key for key in WHATSAPP_PAGES if key.startswith(("kerala-weekly/", "kerala-bumper/"))),
+}
+
 
 class GenerationError(Exception):
     """Raised when page markers or component generation are unsafe."""
@@ -187,7 +201,7 @@ def render_component(
     return text[:start_at] + expected + text[end_after:]
 
 
-def whatsapp_markup(template: str, page_config: tuple[str, str, str, str]) -> str:
+def whatsapp_markup(template: str, page_config: tuple[str, str, str, str], position: str) -> str:
     label, message, lottery_type, draw_type = page_config
     encoded_message = quote(message, safe="")
     return (
@@ -195,7 +209,27 @@ def whatsapp_markup(template: str, page_config: tuple[str, str, str, str]) -> st
         .replace("{{WA_MESSAGE}}", encoded_message)
         .replace("{{LOTTERY_TYPE}}", lottery_type)
         .replace("{{DRAW_TYPE}}", draw_type)
+        .replace("{{CTA_POSITION}}", position)
     )
+
+
+def section_end_after_header(page: Path, text: str, section_number: int) -> int:
+    header_end = text.find(marker("HEADER", "END"))
+    if header_end == -1:
+        raise GenerationError(f"{page}: cannot locate header for WhatsApp CTA placement")
+    depth = 0
+    for match in re.finditer(r"<section\b[^>]*>|</section\s*>", text[header_end:], re.IGNORECASE):
+        if match.group().lower().startswith("</"):
+            depth -= 1
+            if depth < 0:
+                break
+            if depth == 0:
+                section_number -= 1
+                if section_number == 0:
+                    return header_end + match.end()
+        else:
+            depth += 1
+    raise GenerationError(f"{page}: cannot locate the target section for WhatsApp CTA placement")
 
 
 def render_whatsapp_components(
@@ -218,8 +252,9 @@ def render_whatsapp_components(
     page_key = relative_page.as_posix()
     if page_key not in WHATSAPP_PAGES:
         raise GenerationError(f"{page}: missing WhatsApp page configuration")
-    cta_markup = whatsapp_markup(cta_template, WHATSAPP_PAGES[page_key])
-    float_markup = whatsapp_markup(float_template, WHATSAPP_PAGES[page_key])
+    position = WA_AFTER_SECOND_SECTION.get(page_key, "after-hero" if page_key in WA_AFTER_HERO else "closing")
+    cta_markup = whatsapp_markup(cta_template, WHATSAPP_PAGES[page_key], position)
+    float_markup = whatsapp_markup(float_template, WHATSAPP_PAGES[page_key], position)
 
     cta_expected = f"{WA_CTA_MARKER_START}\n{cta_markup.strip()}\n{WA_CTA_MARKER_END}"
     float_expected = f"{WA_FLOAT_MARKER_START}\n{float_markup.strip()}\n{WA_FLOAT_MARKER_END}"
@@ -233,9 +268,8 @@ def render_whatsapp_components(
         body_end = text.rfind("</body>")
         if body_end == -1:
             raise GenerationError(f"{page}: cannot place the WhatsApp components")
-        first_section_end = text.find("</section>")
-        if first_section_end != -1:
-            insertion = first_section_end + len("</section>")
+        if page_key in WA_AFTER_HERO or page_key in WA_AFTER_SECOND_SECTION:
+            insertion = section_end_after_header(page, text, 2 if page_key in WA_AFTER_SECOND_SECTION else 1)
             text = text[:insertion] + "\n" + cta_expected + "\n" + text[insertion:]
         elif main_end != -1:
             text = text[:main_end] + cta_expected + "\n" + text[main_end:]
@@ -252,14 +286,28 @@ def render_whatsapp_components(
 
     cta_start = text.index(WA_CTA_MARKER_START)
     cta_end = text.index(WA_CTA_MARKER_END)
+    if cta_end < cta_start:
+        raise GenerationError(f"{page}: WhatsApp CTA end marker appears before its start marker")
     cta_end_after = cta_end + len(WA_CTA_MARKER_END)
     current_cta = text[cta_start:cta_end_after]
     if check and current_cta != cta_expected:
         raise GenerationError(f"{page}: generated WhatsApp CTA markup is stale; run the renderer")
-    text = text[:cta_start] + cta_expected + text[cta_end_after:]
+    if page_key in WA_AFTER_HERO or page_key in WA_AFTER_SECOND_SECTION:
+        without_cta = text[:cta_start] + text[cta_end_after:]
+        insertion = section_end_after_header(page, without_cta, 2 if page_key in WA_AFTER_SECOND_SECTION else 1)
+        if cta_start < insertion or without_cta[insertion:cta_start].strip():
+            if check:
+                raise GenerationError(f"{page}: WhatsApp CTA is not immediately after its target section")
+            text = without_cta[:insertion] + "\n" + cta_expected + "\n" + without_cta[insertion:]
+        else:
+            text = text[:cta_start] + cta_expected + text[cta_end_after:]
+    else:
+        text = text[:cta_start] + cta_expected + text[cta_end_after:]
 
     float_start = text.index(WA_FLOAT_MARKER_START)
     float_end = text.index(WA_FLOAT_MARKER_END)
+    if float_end < float_start:
+        raise GenerationError(f"{page}: floating WhatsApp end marker appears before its start marker")
     float_end_after = float_end + len(WA_FLOAT_MARKER_END)
     current_float = text[float_start:float_end_after]
     if check and current_float != float_expected:

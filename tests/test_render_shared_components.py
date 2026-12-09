@@ -4,7 +4,9 @@ from pathlib import Path
 import re
 from urllib.parse import urlparse, parse_qs, unquote
 
-from tools.render_shared_components import GenerationError, render_pages, write_pages
+from tools.render_shared_components import (
+    GenerationError, render_pages, render_whatsapp_components, write_pages,
+)
 
 
 class SharedComponentRendererTests(unittest.TestCase):
@@ -154,14 +156,46 @@ class SharedComponentRendererTests(unittest.TestCase):
         self.assertIn("https://chat.whatsapp.com/DDS7bXsxUv1AtjZvQZHo9n", html)
         self.assertIn("https://chat.whatsapp.com/EHgfdK3zp9I6CEoK3fjj3q", html)
 
-    def test_shared_whatsapp_cta_source_is_placed_after_the_hero(self) -> None:
+    def test_shared_whatsapp_cta_follows_its_target_section(self) -> None:
         repository_root = Path(__file__).resolve().parents[1]
-        for page_name in ("index.html", "kerala-bumper.html", "kerala-weekly.html", "goa-lottery.html"):
-            markup = (repository_root / page_name).read_text(encoding="utf-8")
-            first_section_end = markup.find("</section>")
-            cta_marker = markup.find("FDC:WA-CTA:START")
-            self.assertNotEqual(first_section_end, -1)
-            self.assertGreater(cta_marker, first_section_end)
+        second_section_pages = {"index.html", "goa-weekly.html", "goa-monthly.html"}
+        after_hero_pages = {
+            "goa-lottery.html", "kerala-lottery.html", "draws.html",
+            "goa-ticket-format.html", "kerala-ticket-format.html",
+            "kerala-weekly.html", "kerala-bumper.html",
+            *(path.relative_to(repository_root).as_posix()
+              for directory in ("kerala-weekly", "kerala-bumper")
+              for path in (repository_root / directory).glob("*.html")),
+        }
+        for page_name in sorted(after_hero_pages | second_section_pages):
+            with self.subTest(page=page_name):
+                markup = (repository_root / page_name).read_text(encoding="utf-8")
+                content = markup.split("<!-- FDC:HEADER:END -->", 1)[1]
+                sections = list(re.finditer(r"<section\b[^>]*>.*?</section>", content, re.DOTALL))
+                target = sections[1 if page_name in second_section_pages else 0]
+                following = content[target.end():]
+                self.assertRegex(following, r"^\s*<!-- FDC:WA-CTA:START -->")
+
+    def test_existing_misplaced_whatsapp_cta_is_moved_and_checked(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        page = root / "kerala-bumper" / "br-113.html"
+        markup = page.read_text(encoding="utf-8")
+        block = re.search(
+            r"<!-- FDC:WA-CTA:START -->.*?<!-- FDC:WA-CTA:END -->",
+            markup, re.DOTALL,
+        ).group()
+        misplaced = markup.replace(block, "").replace("</main>", block + "\n</main>", 1)
+        cta = (root / "assets/includes/whatsapp-page-cta.html").read_text(encoding="utf-8")
+        floating = (root / "assets/includes/whatsapp-floating.html").read_text(encoding="utf-8")
+        args = (page, misplaced, cta, floating, Path("kerala-bumper/br-113.html"))
+        with self.assertRaisesRegex(GenerationError, "not immediately after"):
+            render_whatsapp_components(*args, check=True)
+        corrected = render_whatsapp_components(*args, check=False)
+        self.assertRegex(corrected, r"</section>\s*<!-- FDC:WA-CTA:START -->")
+        self.assertEqual(
+            render_whatsapp_components(page, corrected, cta, floating, args[-1], check=True),
+            corrected,
+        )
 
 
 if __name__ == "__main__":

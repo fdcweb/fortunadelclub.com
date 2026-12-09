@@ -108,7 +108,7 @@ nav a:hover, nav a.active { background: #E0F2F7; color: var(--deep); font-weight
 @media (max-width: 640px) {
   .whatsapp-page-cta { padding: 16px; }
   .whatsapp-page-cta .section-inner { flex-direction: column; align-items: stretch; text-align: center; }
-  .whatsapp-page-cta .btn-wa { justify-content: center; width: 100%; }
+  .whatsapp-page-cta .btn-wa { justify-content: center; width: calc(100% - 56px); }
   .wa-floating {
     right: 12px;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));

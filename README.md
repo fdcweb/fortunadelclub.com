@@ -21,6 +21,8 @@ python3 tools/render_shared_components.py --check
 
 The check exits unsuccessfully if generated markup is missing, malformed, or out of date. The generator validates all site pages before staging replacements. Future pages can use the `fdc-ann-bar`, `fdc-header`, and `fdc-footer` empty `<div>` placeholders; nested pages have relative component links adjusted automatically.
 
+The WhatsApp component configuration in the renderer also defines placement: search pages use the section immediately after the hero, while pages with an equivalent hero button place the shared CTA after the next content section. The check verifies those positions as well as the generated markup.
+
 ## Mandatory pre-deployment procedure
 
 1. Update the relevant shared source component.
