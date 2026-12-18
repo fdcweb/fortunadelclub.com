@@ -175,7 +175,7 @@ section { padding: 64px 24px; }
 
 /* ── Service Cards (Home) ── */
 .services { background: var(--white); }
-.services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; }
 .service-card { border: 1px solid var(--border); border-radius: 14px; padding: 32px 28px; background: var(--cream); transition: box-shadow var(--t), transform var(--t); position: relative; overflow: hidden; }
 .service-card:hover { box-shadow: var(--shadow); transform: translateY(-3px); }
 .service-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
@@ -202,6 +202,7 @@ section { padding: 64px 24px; }
 .tab-btn.active, .tab-btn:hover { background: var(--gold); border-color: var(--gold); color: var(--deep); font-weight: 600; }
 .tab-content { display: none; }
 .tab-content.active { display: block; }
+.draws .tab-content { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 thead { background: var(--deep); color: var(--gold-light); }
 thead th { padding: 13px 16px; text-align: left; font-weight: 500; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; }
