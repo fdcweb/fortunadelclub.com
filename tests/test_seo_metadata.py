@@ -40,6 +40,49 @@ class SeoMetadataTests(unittest.TestCase):
         self.assertRegex(markup, r'href="https://www\.lotteryagent\.kerala\.gov\.in/result/public/"[^>]*>official results</a>')
         self.assertIn('href="https://statelottery.kerala.gov.in/index.php/lottery-result-view"', markup)
 
+    def test_bumper_search_intent_metadata_and_links(self) -> None:
+        hub = (ROOT / "kerala-bumper.html").read_text(encoding="utf-8")
+        br113 = (ROOT / "kerala-bumper" / "br-113.html").read_text(encoding="utf-8")
+        self.assertIn(
+            "Kerala Bumper Lottery Schedule – Current &amp; Upcoming Draws | FortunaDelClub",
+            hub,
+        )
+        self.assertIn("id=\"ph-heading\">Kerala Bumper Lottery – <em>Current &amp; Upcoming Draws</em>", hub)
+        self.assertIn(
+            "Kerala bumper lottery calendar, upcoming draw dates, ticket details and official result references.",
+            hub,
+        )
+        self.assertIn(
+            '<meta name="robots" content="index,follow"/>',
+            hub,
+        )
+        self.assertIn(
+            '<link rel="canonical" href="https://fortunadelclub.com/kerala-bumper.html"/>',
+            hub,
+        )
+        self.assertIn(
+            'property="og:title" content="Kerala Bumper Lottery Schedule – Current &amp; Upcoming Draws | FortunaDelClub"',
+            hub,
+        )
+        self.assertIn('href="/kerala-bumper/br-113.html"', hub)
+        self.assertIn(
+            "Kerala Christmas New Year Bumper 2026–27 (BR-113) – Draw Date &amp; Prize Details | FortunaDelClub",
+            br113,
+        )
+        self.assertIn(
+            '<link rel="canonical" href="https://fortunadelclub.com/kerala-bumper/br-113.html"/>',
+            br113,
+        )
+        self.assertIn(
+            'property="og:title" content="Kerala Christmas New Year Bumper 2026–27 (BR-113) – Draw Date &amp; Prize Details | FortunaDelClub"',
+            br113,
+        )
+        self.assertIn('"dateModified": "2026-12-28"', hub)
+        self.assertIn('"dateModified":"2026-12-28"', br113)
+        self.assertIn('href="../kerala-bumper.html"', br113)
+        self.assertIn("<strong>Draw date:</strong> 1 February 2027.", br113)
+        self.assertIn("<strong>Draw time:</strong> 2:00 PM IST.", br113)
+
 
 if __name__ == "__main__":
     unittest.main()
