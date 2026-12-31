@@ -89,9 +89,15 @@
         return;
       }
 
-      // Official result outbound clicks (explicit domains)
-      var officialRegex = /myrajshree\.com|statelotteries\.goa\.gov\.in|statelottery\.kerala\.gov\.in/;
-      if (officialRegex.test(href)) {
+      // Official result outbound clicks
+      var officialDomains = ['myrajshree.com', 'statelotteries.goa.gov.in', 'statelottery.kerala.gov.in'];
+      var isOfficialDomain = parsed && officialDomains.some(function (domain) {
+        return hostname === domain || hostname.endsWith('.' + domain);
+      });
+      var isLotisResult = parsed && parsed.protocol === 'https:' &&
+        hostname === 'www.lotteryagent.kerala.gov.in' &&
+        /^\/result\/public(?:\/|$)/.test(parsed.pathname);
+      if (isOfficialDomain || isLotisResult) {
         safeGtagEvent('official_result_click', { page_location: location.href, page_title: document.title, outbound_url: href });
         return;
       }

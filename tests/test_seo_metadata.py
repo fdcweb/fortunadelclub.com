@@ -108,6 +108,81 @@ class SeoMetadataTests(unittest.TestCase):
         self.assertIn("<strong>Draw date:</strong> 1 February 2027.", br113)
         self.assertIn("<strong>Draw time:</strong> 2:00 PM IST.", br113)
 
+    def test_bumper_overviews_use_consistent_draw_statuses(self) -> None:
+        for page in ("index.html", "draws.html"):
+            markup = (ROOT / page).read_text(encoding="utf-8")
+            for number in range(107, 114):
+                with self.subTest(page=page, number=number):
+                    row = re.search(rf"<tr><td>BR-{number}</td>.*?</tr>", markup, re.DOTALL)
+                    self.assertIsNotNone(row)
+                    status = "Upcoming draw" if number == 113 else "Draw Completed"
+                    self.assertIn(status, row.group())
+                    self.assertNotRegex(row.group(), r"(?i)result status unverified|archived draw reference")
+
+        hub = (ROOT / "kerala-bumper.html").read_text(encoding="utf-8")
+        cards = re.findall(r'<div class="update-card">(.*?)</div>', hub, re.DOTALL)
+        for number in range(107, 114):
+            with self.subTest(page="kerala-bumper.html", number=number):
+                matches = [card for card in cards if f"BR-{number}" in card]
+                self.assertEqual(len(matches), 1)
+                self.assertIn("Upcoming draw" if number == 113 else "Draw Completed", matches[0])
+        self.assertIn('<h2 class="section-title">Completed Draws</h2>', hub)
+        self.assertLess(hub.index("BR-113: Christmas"), hub.index("Completed Draws"))
+        self.assertIn("Pooja BR 2026 (BR112) — Prize Structure (Ticket ₹300) — Draw Completed", hub)
+        updates = (ROOT / "fdc-updates.html").read_text(encoding="utf-8")
+        self.assertIn("Pooja Bumper 2026 – Draw Completed", updates)
+        self.assertNotIn("results announcements", updates)
+        self.assertNotIn("Official results are available for verification", updates)
+
+    def test_completed_bumper_references_preserve_scheme_and_sources(self) -> None:
+        schemes = {
+            107: ("₹400", "br107.pdf"),
+            108: ("₹250", "br-108.pdf"),
+            109: ("₹300", "br109.pdf"),
+            110: ("₹250", "br110.pdf"),
+            111: ("₹500", "onam_bumper_structure.pdf"),
+            112: ("₹300", "GO-BR-112.pdf"),
+        }
+        for number, (price, gazette) in schemes.items():
+            with self.subTest(number=number):
+                markup = (ROOT / "kerala-bumper" / f"br-{number}.html").read_text(encoding="utf-8")
+                card = re.search(r'<article class="info-card"><h2>Draw Completed</h2>(.*?)</article>', markup)
+                self.assertIsNotNone(card)
+                self.assertIn("https://www.lotteryagent.kerala.gov.in/result/public/", card.group())
+                self.assertIn(f"<strong>Ticket price:</strong> {price}", markup)
+                self.assertIn(f"https://statelottery.kerala.gov.in/images/pdf/prize-structure/{gazette}", markup)
+                self.assertIn("https://statelottery.kerala.gov.in/index.php/lottery-result-view", markup)
+                self.assertIn('class="wa-floating wa-cta"', markup)
+                self.assertIn("919645049039", markup)
+                self.assertIn('data-cta-position="after-hero"', markup)
+                self.assertIn("We do not sell lottery tickets", markup)
+                self.assertNotRegex(markup, r"(?i)result.{0,30}(?:unverified|not verified|still requires confirmation)")
+                self.assertNotRegex(markup, r'(?i)<table[^>]*(?:winning|results?)')
+                self.assertNotRegex(markup, r"(?i)winning (?:number|ticket)\s*:\s*[A-Z0-9]")
+                if number == 107:
+                    self.assertIn("Scheduled draw date:</strong> 24 January 2026", card.group())
+                elif number <= 110:
+                    self.assertIn("Not stated in the Gazette", card.group())
+                    self.assertNotRegex(card.group(), r"\b\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+2026\b")
+                elif number == 111:
+                    self.assertIn("26 September 2026", card.group())
+                else:
+                    self.assertIn("28 November 2026", card.group())
+
+    def test_bumper_llms_status_and_result_publication_wording(self) -> None:
+        markup = (ROOT / "llms.txt").read_text(encoding="utf-8")
+        for label in ("BR-112 Pooja", "BR-111 Thiruvonam", "BR-110 through BR-107"):
+            line = next(line for line in markup.splitlines() if label in line)
+            self.assertIn("Draw Completed", line)
+            self.assertNotIn("unverified", line.lower())
+        self.assertIn("Upcoming Draw", next(line for line in markup.splitlines() if "BR-113 Christmas" in line))
+        for page in ("index.html", "faq.html"):
+            with self.subTest(page=page):
+                markup = (ROOT / page).read_text(encoding="utf-8")
+                self.assertIn("Where can I verify official lottery results?", markup)
+                self.assertNotIn("Are lottery results published by FortunaDelClub official?", markup)
+                self.assertNotIn("FortunaDelClub may share publicly available result information", markup)
+
 
 if __name__ == "__main__":
     unittest.main()
