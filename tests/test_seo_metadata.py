@@ -62,7 +62,7 @@ class SeoMetadataTests(unittest.TestCase):
             "official LOTIS upcoming-draw schedule checked on 28 December 2026 lists the current weekly draws at 3:00 PM IST",
             markup,
         )
-        self.assertEqual(markup.count("<td>3:00 PM IST</td>"), 7)
+        self.assertEqual(markup.count(">3:00 PM</td>"), 7)
         self.assertNotIn("indicative", markup)
 
     def test_bumper_search_intent_metadata_and_links(self) -> None:
@@ -113,7 +113,7 @@ class SeoMetadataTests(unittest.TestCase):
             markup = (ROOT / page).read_text(encoding="utf-8")
             for number in range(107, 114):
                 with self.subTest(page=page, number=number):
-                    row = re.search(rf"<tr><td>BR-{number}</td>.*?</tr>", markup, re.DOTALL)
+                    row = re.search(rf"<tr>.*?<td(?: [^>]*)?>BR-{number}</td>.*?</tr>", markup, re.DOTALL)
                     self.assertIsNotNone(row)
                     status = "Upcoming draw" if number == 113 else "Draw Completed"
                     self.assertIn(status, row.group())
@@ -279,6 +279,97 @@ class SeoMetadataTests(unittest.TestCase):
         self.assertIn(".goa-summary-table", stylesheet)
         self.assertIn(".goa-draws-table tbody", stylesheet)
         self.assertIn(".goa-draws-table td::before", stylesheet)
+
+    def test_kerala_mobile_schedule_summary_consistency(self) -> None:
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        weekly_names = ("Bhagyathara", "SthreeSakthi", "Dhanalekshmi", "KarunyaPlus", "SuvarnaKeralam", "Karunya", "Samrudhi")
+        weekly_table = re.search(r'<table class="kerala-mobile-schedule"[^>]*aria-label="Kerala Weekly Lottery Schedule">(.*?)</table>', index, re.DOTALL)
+        self.assertIsNotNone(weekly_table)
+        for name in weekly_names:
+            visible_name = re.sub(r"<wbr>", "", weekly_table.group())
+            self.assertIn(f'data-label="Draw">{name}</td>', visible_name)
+        self.assertEqual(weekly_table.group().count('data-label="Time (IST)">3:00 PM'), 7)
+        self.assertIn("<th scope=\"col\">Day</th>", weekly_table.group())
+        self.assertIn("<th scope=\"col\">Draw</th>", weekly_table.group())
+        self.assertIn("<th scope=\"col\">Time (IST)</th>", weekly_table.group())
+
+        bumper_table = re.search(r'<table class="kerala-bumper-summary-table"[^>]*aria-label="Kerala Bumper Lottery Schedule">(.*?)</table>', index, re.DOTALL)
+        self.assertIsNotNone(bumper_table)
+        for number in range(107, 114):
+            self.assertIn(f"BR-{number}", bumper_table.group())
+        self.assertIn("Upcoming draw", bumper_table.group())
+        self.assertGreaterEqual(bumper_table.group().count("Draw Completed"), 6)
+        self.assertIn("Thiruvonam Bumper 2026 (Onam Bumper / Kerala Bumper)", bumper_table.group())
+        self.assertIn("26 Sep 2026", bumper_table.group())
+        bumper_links = {
+            113: ("Christmas New Year Bumper 2026-27 — 1 Feb 2027", "kerala-bumper/br-113.html"),
+            112: ("Pooja Bumper 2026 — 28 Nov 2026", "kerala-bumper/br-112.html"),
+            111: ("Thiruvonam Bumper 2026 (Onam Bumper / Kerala Bumper) — 26 Sep 2026", "kerala-bumper/br-111.html"),
+            110: ("Monsoon Bumper 2026 — date not stated", "kerala-bumper/br-110.html"),
+            109: ("Vishu Bumper 2026 — date not stated", "kerala-bumper/br-109.html"),
+            108: ("Summer Bumper 2026 — date not stated", "kerala-bumper/br-108.html"),
+            107: ("XMAS New Year Bumper 2025-26 — 24 Jan 2026 (scheduled in Annexure-I)", "kerala-bumper/br-107.html"),
+        }
+        for number, (label, destination) in bumper_links.items():
+            row = re.search(rf'<tr><td data-label="Draw">BR-{number}</td><td data-label="Bumper">(.*?)</td>', bumper_table.group())
+            self.assertIsNotNone(row)
+            self.assertIn(f'href="{destination}"', row.group(1))
+            self.assertNotIn("aria-label=", row.group(1))
+            self.assertIn(label, re.sub(r"<[^>]+>", "", row.group(1)))
+
+        draws = (ROOT / "draws.html").read_text(encoding="utf-8")
+        weekly_draws = re.search(r'<table class="kerala-mobile-schedule"[^>]*aria-label="Kerala Weekly Draws">(.*?)</table>', draws, re.DOTALL)
+        self.assertIsNotNone(weekly_draws)
+        for slug, name in (
+            ("bhagyathara", "Bhagyathara"), ("sthree-sakthi", "SthreeSakthi"),
+            ("dhanalekshmi", "Dhanalekshmi"), ("karunya-plus", "KarunyaPlus"),
+            ("suvarna-keralam", "Suvarna Keralam"), ("karunya", "Karunya"),
+            ("samrudhi", "Samrudhi"),
+        ):
+            self.assertIn(f'href="kerala-weekly/{slug}.html"', weekly_draws.group())
+            self.assertIn(name, re.sub(r"<wbr>", "", weekly_draws.group()))
+
+        bumper_draws = re.search(r'<table class="kerala-bumper-draws-table"[^>]*aria-label="Kerala Bumper Draws">(.*?)</table>', draws, re.DOTALL)
+        self.assertIsNotNone(bumper_draws)
+        for number in range(107, 114):
+            self.assertIn(f"BR-{number}", bumper_draws.group())
+        bumper_action_labels = {
+            113: "View draw details for BR-113 Christmas New Year Bumper 2026-27, 1 Feb 2027",
+            112: "Scheme reference for BR-112 Pooja Bumper 2026, 28 Nov 2026",
+            111: "Scheme reference for BR-111 Thiruvonam Bumper 2026, 26 Sep 2026",
+            110: "Scheme reference for BR-110 Monsoon Bumper 2026, no date stated in the Gazette",
+            109: "Scheme reference for BR-109 Vishu Bumper 2026, no date stated in the Gazette",
+            108: "Scheme reference for BR-108 Summer Bumper 2026, no date stated in the Gazette",
+            107: "Scheme reference for BR-107 XMAS New Year Bumper 2025-26, 24 Jan 2026 scheduled in Annexure-I",
+        }
+        for number, label in bumper_action_labels.items():
+            self.assertIn(f'aria-label="{label}"', bumper_draws.group())
+        self.assertIn("24 Jan 2026 (scheduled in Annexure-I)", bumper_draws.group())
+
+        weekly_overview = (ROOT / "kerala-weekly.html").read_text(encoding="utf-8")
+        weekly_overview_table = re.search(r'<table class="kerala-mobile-schedule"[^>]*aria-label="Kerala Weekly Lottery Schedule">(.*?)</table>', weekly_overview, re.DOTALL)
+        self.assertIsNotNone(weekly_overview_table)
+        self.assertEqual(weekly_overview_table.group().count("3:00 PM"), 7)
+        for slug in ("bhagyathara", "sthree-sakthi", "dhanalekshmi", "karunya-plus", "suvarna-keralam", "karunya", "samrudhi"):
+            self.assertIn(f'href="kerala-weekly/{slug}.html"', weekly_overview_table.group())
+
+        bumper_overview = (ROOT / "kerala-bumper.html").read_text(encoding="utf-8")
+        annual = re.search(r'<table class="kerala-bumper-annual-table"[^>]*aria-label="Kerala Bumper Lottery Annual Schedule">(.*?)</table>', bumper_overview, re.DOTALL)
+        self.assertIsNotNone(annual)
+        for month, name in (
+            ("January", "Christmas New Year Bumper"), ("March", "Summer Bumper"),
+            ("May", "Vishu Bumper"), ("July", "Monsoon Bumper"),
+            ("September", "Thiruvonam Bumper"), ("November", "Pooja Bumper"),
+        ):
+            self.assertIn(month, annual.group())
+            self.assertIn(name, annual.group())
+        self.assertEqual(annual.group().count("~2:00 PM"), 6)
+
+        stylesheet = (ROOT / "assets" / "style.css").read_text(encoding="utf-8")
+        self.assertIn(".kerala-mobile-schedule", stylesheet)
+        self.assertIn(".kerala-bumper-summary-table", stylesheet)
+        self.assertIn(".kerala-bumper-draws-table", stylesheet)
+        self.assertIn(".kerala-bumper-annual-table", stylesheet)
 
     def test_owner_confirmed_business_identity_and_address(self) -> None:
         for page in ("index.html", "about.html", "llms.txt"):

@@ -298,6 +298,23 @@ tbody td:first-child { font-weight: 500; }
 .goa-summary-table th,
 .goa-summary-table td { overflow-wrap: anywhere; }
 .goa-schedule-explanation { margin-top: 14px; color: var(--muted); font-size: .875rem; line-height: 1.65; }
+
+.kerala-mobile-schedule,
+.kerala-bumper-summary-table,
+.kerala-bumper-draws-table,
+.kerala-bumper-annual-table { table-layout: fixed; }
+.kerala-mobile-schedule th,
+.kerala-mobile-schedule td,
+.kerala-bumper-summary-table th,
+.kerala-bumper-summary-table td,
+.kerala-bumper-draws-table th,
+.kerala-bumper-draws-table td,
+.kerala-bumper-annual-table th,
+.kerala-bumper-annual-table td { overflow-wrap: anywhere; white-space: normal; }
+.kerala-mobile-schedule td,
+.kerala-bumper-summary-table td,
+.kerala-bumper-draws-table td,
+.kerala-bumper-annual-table td { hyphens: manual; }
 .ticket-format-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; }
 .ticket-number-example { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 18px 0; padding: 18px; background: var(--cream); border-radius: var(--radius); }
 .ticket-number-part { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 88px; }
@@ -461,6 +478,70 @@ body .error-code { color: var(--text-accent); }
   .goa-draws-table td:last-child { border-bottom: none; }
   .goa-draws-table td::before { content: attr(data-label); display: block; margin-bottom: 2px; color: var(--muted); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
   .goa-draws-table td:first-child { font-family: var(--font-head); font-size: 1rem; color: var(--deep); }
+
+  .draws .tab-content:has(.kerala-mobile-schedule),
+  .draws .tab-content:has(.kerala-bumper-summary-table),
+  .table-wrap:has(.kerala-bumper-draws-table),
+  .table-wrap:has(.kerala-bumper-annual-table),
+  .table-wrap:has(.kerala-mobile-schedule) { overflow-x: visible; }
+  .kerala-mobile-schedule,
+  .kerala-bumper-summary-table,
+  .kerala-bumper-draws-table,
+  .kerala-bumper-annual-table,
+  .kerala-mobile-schedule tbody,
+  .kerala-bumper-summary-table tbody,
+  .kerala-bumper-draws-table tbody,
+  .kerala-bumper-annual-table tbody,
+  .kerala-mobile-schedule tr,
+  .kerala-bumper-summary-table tr,
+  .kerala-bumper-draws-table tr,
+  .kerala-bumper-annual-table tr,
+  .kerala-mobile-schedule td,
+  .kerala-bumper-summary-table td,
+  .kerala-bumper-draws-table td,
+  .kerala-bumper-annual-table td { display: block; width: 100%; }
+  .kerala-mobile-schedule thead,
+  .kerala-bumper-summary-table thead,
+  .kerala-bumper-draws-table thead,
+  .kerala-bumper-annual-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .kerala-mobile-schedule tbody,
+  .kerala-bumper-summary-table tbody,
+  .kerala-bumper-draws-table tbody,
+  .kerala-bumper-annual-table tbody { padding: 12px; }
+  .kerala-mobile-schedule tr,
+  .kerala-bumper-summary-table tr,
+  .kerala-bumper-draws-table tr,
+  .kerala-bumper-annual-table tr { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 12px; }
+  .kerala-mobile-schedule tr:last-child,
+  .kerala-bumper-summary-table tr:last-child,
+  .kerala-bumper-draws-table tr:last-child,
+  .kerala-bumper-annual-table tr:last-child { margin-bottom: 0; }
+  .kerala-mobile-schedule td,
+  .kerala-bumper-summary-table td,
+  .kerala-bumper-draws-table td,
+  .kerala-bumper-annual-table td { display: block; border-bottom: 1px solid var(--border); padding: 10px 12px; font-size: .875rem; line-height: 1.55; }
+  .kerala-mobile-schedule td:last-child,
+  .kerala-bumper-summary-table td:last-child,
+  .kerala-bumper-draws-table td:last-child,
+  .kerala-bumper-annual-table td:last-child { border-bottom: none; }
+  .kerala-mobile-schedule td::before,
+  .kerala-bumper-summary-table td::before,
+  .kerala-bumper-draws-table td::before,
+  .kerala-bumper-annual-table td::before { content: attr(data-label); display: block; margin-bottom: 2px; color: var(--muted); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .kerala-mobile-schedule td:first-child,
+  .kerala-bumper-summary-table td:first-child,
+  .kerala-bumper-draws-table td:first-child,
+  .kerala-bumper-annual-table td:first-child { font-family: var(--font-head); font-size: 1rem; color: var(--deep); }
 }
 @media (max-width: 360px) {
   .nav-inner { padding: 0 12px; }
