@@ -46,7 +46,7 @@ class SeoMetadataTests(unittest.TestCase):
         self.assertIn('<strong>Last Updated:</strong> December 28, 2026', markup)
         self.assertIn('<strong>Official result checked:</strong> December 28, 2026', markup)
         self.assertLess(markup.index("Recurring Draw Schedule"), markup.index("Historical First Draw"))
-        self.assertIn("monthly draw on the third Tuesday at 6:30 PM", markup)
+        self.assertIn("third Tuesday of every month at 6:30 PM IST onwards", markup)
         self.assertIn("not an announcement of a future draw date", markup)
         self.assertIn("first Rajshree 300 draw for 17 February 2026", markup)
         self.assertIn("Draw No. 11, held on 15 December 2026 at 6:30 PM", markup)
@@ -182,6 +182,103 @@ class SeoMetadataTests(unittest.TestCase):
                 self.assertIn("Where can I verify official lottery results?", markup)
                 self.assertNotIn("Are lottery results published by FortunaDelClub official?", markup)
                 self.assertNotIn("FortunaDelClub may share publicly available result information", markup)
+
+    def test_goa_schedule_terminology_and_recurring_draws(self) -> None:
+        for page in ("index.html", "goa-lottery.html", "goa-weekly.html", "draws.html", "llms.txt"):
+            markup = (ROOT / page).read_text(encoding="utf-8")
+            with self.subTest(page=page):
+                self.assertRegex(markup, r"(?i)5:40 PM(?: IST)?")
+
+        weekly = (ROOT / "goa-weekly.html").read_text(encoding="utf-8")
+        for day, name in (
+            ("Monday", "SOM"), ("Tuesday", "MANGAL"), ("Wednesday", "BUDH"),
+            ("Thursday", "GURU"), ("Friday", "SHUKRA"), ("Saturday", "SHANI"),
+            ("Sunday", "RAVI"),
+        ):
+            with self.subTest(day=day):
+                self.assertIn(f"{day}</td><td>Rajshree 10 Evening {name} Weekly", weekly)
+        self.assertIn("seven individually named weekly lottery draws", weekly)
+        self.assertIn("one draw scheduled every day", weekly)
+
+        monthly = (ROOT / "goa-monthly.html").read_text(encoding="utf-8")
+        self.assertIn("third Tuesday of every month at 6:30 PM IST onwards", monthly)
+        self.assertIn("34,482 prizes worth ₹39,211,111", monthly)
+        self.assertIn("17 February 2026", monthly)
+        self.assertIn("15 December 2026 at 6:30 PM", monthly)
+
+        for page in ("index.html", "draws.html", "llms.txt"):
+            markup = (ROOT / page).read_text(encoding="utf-8")
+            with self.subTest(page=page):
+                self.assertRegex(markup, r"(?i)third Tuesday")
+                self.assertRegex(markup, r"(?i)6:30 PM(?: IST)? onwards")
+                self.assertNotRegex(markup, r"(?i)\bmonthly</.*>\bAs notified\b")
+
+        faq = (ROOT / "faq.html").read_text(encoding="utf-8")
+        self.assertIn("seven individually named weekly draws with one draw scheduled every day at 5:40 PM IST", faq)
+        self.assertIn("third Tuesday of every month at 6:30 PM IST onwards", faq)
+
+        faq_markup = faq
+        json_blocks = re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>',
+            faq_markup,
+            re.DOTALL,
+        )
+        faq_schema = None
+        for block in json_blocks:
+            schema = json.loads(block)
+            if schema.get("@type") == "FAQPage":
+                faq_schema = schema
+                break
+        self.assertIsNotNone(faq_schema)
+        schedule_answer = next(
+            entity["acceptedAnswer"]["text"]
+            for entity in faq_schema["mainEntity"]
+            if entity["name"] == "How are draw schedules determined?"
+        )
+        for factual_text in (
+            "seven individually named weekly draws",
+            "one draw scheduled every day at 5:40 PM IST",
+            "third Tuesday of every month at 6:30 PM IST onwards",
+            "officially notified",
+            "verify updates through official sources",
+        ):
+            with self.subTest(factual_text=factual_text):
+                self.assertIn(factual_text, schedule_answer)
+
+        for page in ("index.html", "draws.html"):
+            markup = (ROOT / page).read_text(encoding="utf-8")
+            with self.subTest(page=page, badge="weekly"):
+                self.assertIn('<span class="badge badge-weekly">Daily</span>', markup)
+                self.assertNotIn("Daily + weekly", markup)
+                self.assertIn("Rajshree 10 Evening", markup)
+                self.assertRegex(markup, r"5:40 PM(?: IST)?")
+
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('class="goa-summary-table"', index)
+        self.assertIn("<th scope=\"col\">Draw</th>", index)
+        self.assertIn("<th scope=\"col\">Type</th>", index)
+        self.assertIn("<th scope=\"col\">Time (IST)</th>", index)
+        self.assertNotIn("<th scope=\"col\">Frequency</th>", index)
+        self.assertIn("Rajshree 10 Evening comprises seven individually named weekly draws, with one draw scheduled each day.", index)
+
+        draws = (ROOT / "draws.html").read_text(encoding="utf-8")
+        self.assertIn('class="goa-draws-table"', draws)
+        self.assertIn('data-label="Frequency"', draws)
+        self.assertIn('data-label="Time"', draws)
+        self.assertIn("<th scope=\"col\">Scheme</th>", draws)
+        self.assertIn('data-label="Scheme"', draws)
+        self.assertIn('aria-label="View Rajshree 10 Evening draw details"', draws)
+        self.assertIn('aria-label="View Rajshree 300 draw details"', draws)
+        self.assertIn('<th scope="col">Draw</th>', draws)
+        self.assertIn('<th scope="col">Scheme</th>', draws)
+        self.assertIn('<th scope="col">Time</th>', draws)
+        self.assertIn('<th scope="col">Frequency</th>', draws)
+        self.assertIn('<th scope="col">Details</th>', draws)
+
+        stylesheet = (ROOT / "assets" / "style.css").read_text(encoding="utf-8")
+        self.assertIn(".goa-summary-table", stylesheet)
+        self.assertIn(".goa-draws-table tbody", stylesheet)
+        self.assertIn(".goa-draws-table td::before", stylesheet)
 
     def test_owner_confirmed_business_identity_and_address(self) -> None:
         for page in ("index.html", "about.html", "llms.txt"):

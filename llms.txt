@@ -22,9 +22,9 @@ FortunaDelClub does NOT:
 ## Services
 
 ### Goa State Lottery Assistance
-- Rajshree 10 Evening: seven day-specific weekly schemes are listed for 5:40 PM. The 6-Mar-2026 Gazette gives the format XY-ABCD (series 00-99, number 0000-9999) and a 10,00,000 ticket count; its printing clause makes actual printing market-dependent. Do not equate possible combinations with tickets issued or sold.
+- Rajshree 10 Evening: seven individually named weekly lottery draws provide a combined daily schedule, with one draw every day at 5:40 PM IST. All seven share the ₹10 ticket price, XY-ABCD format (series 00-99, number 0000-9999), and the official prize structure. The 6-Mar-2026 Gazette gives a 10,00,000 ticket count; its printing clause makes actual printing market-dependent. Do not equate possible combinations with tickets issued or sold.
   - Mon: SOM | Tue: MANGAL | Wed: BUDH | Thu: GURU | Fri: SHUKRA | Sat: SHANI | Sun: RAVI
-- Rajshree 300: the 8-Jan-2026 Gazette specifies a ₹300 ticket, monthly draw on the third Tuesday at 6:30 PM, series A/B, numbers 200000-399999, and a notified ticket quantity of 4,00,000 for that scheme. This page does not imply it is Goa's only monthly scheme.
+- Rajshree 300: the recurring schedule is the third Tuesday of every month at 6:30 PM IST onwards, subject to official notifications. The 8-Jan-2026 Gazette specifies a ₹300 ticket, series A/B, numbers 200000-399999, 34,482 prizes totaling ₹3,92,11,111 and a notified ticket quantity of 4,00,000 for that scheme. This page does not imply it is Goa's only monthly scheme.
 - Printing, issuance, and sales are distinct quantities. Any treatment of prizes for unsold or unprinted tickets, including a redraw or allocation, is scheme-specific and must be checked in the applicable notification.
 - Ticket format guide: https://fortunadelclub.com/goa-ticket-format.html
 - Official information and results: https://statelotteries.goa.gov.in/lottery-results/
