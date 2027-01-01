@@ -183,6 +183,47 @@ class SeoMetadataTests(unittest.TestCase):
                 self.assertNotIn("Are lottery results published by FortunaDelClub official?", markup)
                 self.assertNotIn("FortunaDelClub may share publicly available result information", markup)
 
+    def test_owner_confirmed_business_identity_and_address(self) -> None:
+        for page in ("index.html", "about.html", "llms.txt"):
+            markup = (ROOT / page).read_text(encoding="utf-8")
+            with self.subTest(page=page):
+                self.assertIn("1,700+", markup)
+                self.assertNotRegex(markup, r"1,?600\+")
+                self.assertNotRegex(markup, r"(?i)(Panjim|7\+ years|over 7 years|private limited company|Legally registered PVT|PVT LTD|Fortuna Del Club)")
+
+        for page in ("index.html", "about.html", "contact.html", "privacy-policy.html", "terms-of-use.html"):
+            markup = (ROOT / page).read_text(encoding="utf-8")
+            with self.subTest(page=page):
+                self.assertIn("Panaji", markup)
+                self.assertNotIn("Panjim", markup)
+
+        about = (ROOT / "about.html").read_text(encoding="utf-8")
+        self.assertIn("Serving since 2017", about)
+        self.assertIn(
+            "FortunaDelClub has been providing independent lottery assistance and information for Goa and Kerala State Lotteries since 2017, with a focus on transparency and responsible participation.",
+            about,
+        )
+        self.assertIn("Lottery Assistance Since 2017", about)
+        self.assertNotRegex(about, r"(?i)(7\+ Years|experienced since over|private limited|Legally registered|PVT LTD|Fortuna Del Club)")
+
+        footer = (ROOT / "assets" / "includes" / "footer.html").read_text(encoding="utf-8")
+        for property_name, value in (
+            ("streetAddress", "St. Inez"),
+            ("addressLocality", "Panaji"),
+            ("addressRegion", "Goa"),
+            ("postalCode", "403001"),
+            ("addressCountry", "IN"),
+        ):
+            self.assertIn(f'"{property_name}": "{value}"', footer)
+        self.assertEqual(footer.count('"@type": "Organization"'), 1)
+        self.assertIn('"@id": "https://fortunadelclub.com/#organization"', footer)
+        self.assertNotRegex(footer, r"(?i)(legalName|aggregateRating|reviewCount|openingHours|geo)")
+
+        for page in ("index.html", "about.html", "contact.html"):
+            markup = (ROOT / page).read_text(encoding="utf-8")
+            with self.subTest(page=page, contact="whatsapp"):
+                self.assertIn("https://wa.me/919645049039", markup)
+
 
 if __name__ == "__main__":
     unittest.main()
