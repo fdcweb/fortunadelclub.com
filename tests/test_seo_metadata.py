@@ -1,13 +1,118 @@
 import json
 import re
 import unittest
+from html import escape
+from html.parser import HTMLParser
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+class PageMetadataParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.titles: list[str] = []
+        self.title_parts: list[str] = []
+        self.in_title = False
+        self.meta_tags: list[tuple[dict[str, str | None], str]] = []
+        self.link_tags: list[dict[str, str | None]] = []
+        self.headings: list[str] = []
+        self.heading_parts: list[str] = []
+        self.in_h1 = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr_map = dict(attrs)
+        if tag == "title":
+            self.in_title = True
+            self.title_parts = []
+        elif tag == "meta":
+            self.meta_tags.append((attr_map, self.get_starttag_text() or ""))
+        elif tag == "link":
+            self.link_tags.append(attr_map)
+        elif tag == "h1":
+            self.in_h1 = True
+            self.heading_parts = []
+
+    def handle_data(self, data: str) -> None:
+        if self.in_title:
+            self.title_parts.append(data)
+        if self.in_h1:
+            self.heading_parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "title" and self.in_title:
+            self.titles.append("".join(self.title_parts))
+            self.in_title = False
+        elif tag == "h1" and self.in_h1:
+            self.headings.append(" ".join(" ".join(self.heading_parts).split()))
+            self.in_h1 = False
+
+
 class SeoMetadataTests(unittest.TestCase):
+    def test_goa_lottery_guides_have_approved_search_metadata(self) -> None:
+        approved = {
+            "goa-weekly.html": {
+                "title": "Goa Rajshree 10 Lottery – Daily Draw Time & Prize Details",
+                "description": (
+                    "Explore Goa Rajshree 10 Evening weekly draws, the daily 5:40 PM "
+                    "schedule, ₹10 ticket format, prize structure and official references."
+                ),
+                "canonical": "https://fortunadelclub.com/goa-weekly.html",
+                "h1": "Rajshree 10 – Weekly Draw Schedule",
+            },
+            "goa-monthly.html": {
+                "title": "Goa Rajshree 300 Monthly Lottery – Draw Date & Prizes",
+                "description": (
+                    "Check the Goa Rajshree 300 monthly lottery schedule, third-Tuesday "
+                    "draw time, ₹300 ticket details, prize structure and official references."
+                ),
+                "canonical": "https://fortunadelclub.com/goa-monthly.html",
+                "h1": "Rajshree 300 – Monthly Draw Information",
+            },
+        }
+
+        for page, expected in approved.items():
+            with self.subTest(page=page):
+                markup = (ROOT / page).read_text(encoding="utf-8")
+                parser = PageMetadataParser()
+                parser.feed(markup)
+
+                def values(name: str, attribute: str = "name") -> list[str | None]:
+                    return [
+                        attrs.get("content")
+                        for attrs, _ in parser.meta_tags
+                        if attrs.get(attribute) == name
+                    ]
+
+                self.assertEqual(parser.titles, [expected["title"]])
+                self.assertEqual(values("description"), [expected["description"]])
+                self.assertEqual(values("og:title", "property"), [expected["title"]])
+                self.assertEqual(values("og:description", "property"), [expected["description"]])
+                self.assertEqual(
+                    [link.get("href") for link in parser.link_tags if link.get("rel") == "canonical"],
+                    [expected["canonical"]],
+                )
+                self.assertEqual(values("robots"), ["index,follow"])
+                self.assertEqual(parser.headings, [expected["h1"]])
+
+                twitter_titles = values("twitter:title")
+                twitter_descriptions = values("twitter:description")
+                if twitter_titles:
+                    self.assertEqual(twitter_titles, [expected["title"]])
+                if twitter_descriptions:
+                    self.assertEqual(twitter_descriptions, [expected["description"]])
+
+                title_markup = re.search(r"<title\b[^>]*>(.*?)</title\s*>", markup, re.IGNORECASE | re.DOTALL)
+                self.assertIsNotNone(title_markup)
+                self.assertEqual(title_markup.group(1), escape(expected["title"], quote=False))
+                if "&" in expected["title"]:
+                    og_title = next(
+                        raw for attrs, raw in parser.meta_tags
+                        if attrs.get("property") == "og:title"
+                    )
+                    self.assertIn(f'content="{escape(expected["title"], quote=True)}"', og_title)
+
     def test_ticket_guides_have_reference_page_schema(self) -> None:
         for page in ("goa-ticket-format.html", "kerala-ticket-format.html"):
             with self.subTest(page=page):
